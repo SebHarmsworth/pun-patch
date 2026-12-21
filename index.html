@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pun Patch</title>
+<meta name="description" content="Pun Patch: a garden logic puzzle from Seagulls Can't Fly. Plant every seedling where it's happy across 100 levels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#143951;--shell:#f7f7f7;--bg:#eef0e2;--panel:#ffffff;--ink:#143951;--mute:#53687a;--accent:#d9502f;--leaf:#3f7d3a;--soil:#8a5a35;--line:#14395122}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+a{color:inherit}
+.brand{background:var(--navy);color:var(--shell)}
+.brand div{max-width:1100px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:14px}
+.brand img{height:44px;width:auto;border-radius:8px;background:var(--shell);padding:3px 8px;display:block}
+.brand b{font-family:Georgia,'Times New Roman',serif;letter-spacing:1.5px;font-weight:700}
+.brand .sp{margin-left:auto}
+.brand .cta,.brand .shop{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none}
+.brand .cta{background:var(--accent);color:#fff}
+.brand .cta:hover{background:#e86a4a}
+.brand .shop{border:2px solid #f7f7f755;color:var(--shell)}
+.brand .shop:hover{border-color:var(--shell)}
+@media(max-width:640px){.brand span{display:none}.brand .shop{display:none}}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between;max-width:1100px;margin:0 auto;padding:18px 16px 6px}
+h1{font:700 clamp(32px,6vw,48px)/1.05 Fredoka,sans-serif;margin:0;letter-spacing:.5px;color:var(--leaf)}
+h1 span{color:var(--accent)}
+.sub{color:var(--mute);margin:0}
+main{max-width:1100px;margin:0 auto;padding:8px 16px 32px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px}
+@media(max-width:880px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{align-self:start;background:var(--panel);border-radius:22px;padding:14px;box-shadow:0 0 0 2px var(--line),0 16px 40px #14395118;position:relative}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;padding:2px 6px 10px}
+.lvl{font:600 22px/1.1 Fredoka,sans-serif}
+.lvl small{display:block;font:600 13px Nunito,sans-serif;color:var(--mute)}
+canvas{display:block;width:100%;max-width:600px;margin:0 auto;height:auto;border-radius:14px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.tray{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.tray button{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 6px}
+.tray button canvas{width:36px;height:36px;border-radius:8px;background:#f3ead9}
+.tray button b{font:700 18px Fredoka,sans-serif}
+.tray button.sel{border-color:var(--accent);box-shadow:0 0 0 3px #d9502f44}
+.tray button.empty b{color:var(--leaf)}
+button{font:700 15px Nunito,sans-serif;color:var(--ink);background:#f6f4ec;border:2px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:#14395166}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.hint{border-color:var(--accent)!important}
+.tipbar{display:none;background:#fff4d6;border:2px solid #f0bd2a;border-radius:14px;padding:10px 14px;margin:0 0 10px;font-weight:600}
+.tipbar.show{display:block}
+.tipbar b{color:var(--accent)}
+.why{margin:10px 2px 0;padding:10px 14px;border-radius:12px;background:#eef4e6;font-weight:700;min-height:44px}
+.why.bad{background:#ffe8df;color:#9a2a12}
+.why.good{background:#e3efd9;color:#2c5f28}
+.toast{min-height:24px;color:var(--accent);font-weight:700;padding:8px 6px 0}
+.tip{background:var(--panel);border-radius:16px;padding:14px 16px;margin:0 0 14px;box-shadow:0 0 0 2px var(--line)}
+.tip h2{font:600 18px Fredoka,sans-serif;margin:0 0 6px}
+.tip p{margin:0 0 6px}
+.rules{display:grid;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.rules li{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:center;font-size:14px}
+.rules canvas{width:36px;height:36px;border-radius:8px;background:#f3ead9}
+.rules b{display:block;font:600 15px Fredoka,sans-serif}
+aside h3{font:600 17px Fredoka,sans-serif;margin:18px 0 8px}
+.keys{color:var(--mute);font-size:13px;margin:10px 0 0}
+kbd{font:700 12px Nunito,sans-serif;background:#14395114;border-radius:5px;padding:1px 6px}
+.levels{display:grid;gap:8px}
+.world{background:var(--panel);border-radius:14px;padding:4px 10px;box-shadow:0 0 0 2px var(--line)}
+.world summary{font:600 14px Nunito,sans-serif;padding:8px 2px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;min-height:40px;align-items:center}
+.world summary span{color:var(--accent);white-space:nowrap}
+.world .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding-bottom:8px}
+.levels button{padding:2px 0;font-family:Fredoka,sans-serif;font-size:17px;line-height:1.1;min-height:50px}
+.levels button small{display:block;font-size:11px;color:#14395155;letter-spacing:1px}.levels button small b{color:#c98a00}
+.levels button.done{background:#e3efd9}
+.levels button.cur{border-color:var(--accent)}
+.soon{color:var(--mute);font-size:13px;padding:0 2px 8px;margin:0}
+.msg{position:absolute;inset:14px;display:none;place-items:center;background:#fffdf6f2;border-radius:14px;text-align:center;padding:16px;overflow:auto}
+.msg.show{display:grid}
+.msg h2{font:700 clamp(26px,5vw,38px)/1.1 Fredoka,sans-serif;margin:0 0 4px;color:var(--leaf)}
+.msg .stars{font-size:30px;color:#c98a00;letter-spacing:4px;margin:0 0 6px}
+.msg p{margin:0 0 12px}
+.btnp{background:var(--accent);border-color:transparent;color:#fff;font-size:17px;padding:0 22px}
+.tee{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:#f3ead9;border-radius:16px;padding:10px 14px;margin:6px auto 14px;max-width:440px}
+.tee img{width:120px;height:126px;object-fit:contain;border-radius:10px;background:#fff}
+.tee .ph{width:120px;height:126px;border-radius:10px;background:#fff;display:grid;place-items:center;font:700 13px Fredoka,sans-serif;padding:8px;text-align:center;color:var(--leaf)}
+.tee q{display:block;font:600 19px/1.2 Fredoka,sans-serif;margin:2px 0 8px;quotes:'\201C' '\201D'}
+.tee small{color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:1px;font-size:11px}
+.tee a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;background:var(--navy);color:#fff;font-weight:700;text-decoration:none}
+.packets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.packet{aspect-ratio:3/4;border-radius:8px;background:#e4dcc8;display:grid;place-items:center;font:600 11px/1.1 Fredoka,sans-serif;text-align:center;padding:4px;color:#14395188;text-decoration:none;border:2px solid transparent;overflow:hidden;position:relative}
+.packet img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.packet.open{background:#fff;color:var(--ink);border-color:var(--leaf)}
+.packet .lab{position:relative;background:#ffffffd8;border-radius:5px;padding:2px 3px}
+.shopline{font-size:14px;margin:8px 0 0}
+footer{max-width:1100px;margin:0 auto;padding:0 16px 24px;color:var(--mute);font-size:13px}
+.credit{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border-top:2px solid var(--line);padding-top:16px}
+.credit img{height:64px;width:auto;border-radius:10px;background:var(--shell);padding:4px 10px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<nav class="brand" aria-label="Seagulls Can't Fly"><div><a class="logo" href="https://seagullscantfly.com/"><img src="data:image/webp;base64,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" alt="Seagulls Can't Fly shop"></a><span>A <b>SEAGULLS CAN'T FLY</b> game</span><a class="shop sp" href="https://seagullscantfly.com/collection/love-for-gardening/?utm_source=pun-patch&amp;utm_medium=game&amp;utm_campaign=nav" target="_blank" rel="noopener">Gardening tees</a><a class="cta" href="https://sebharmsworth.github.io/seagullscantfly/">Visit our studio</a></div></nav>
+<header>
+  <h1>Pun <span>Patch</span></h1>
+  <p class="sub">Plant every seedling where it's happy.</p>
+</header>
+<main>
+  <section class="stage">
+    <div class="bar">
+      <div class="lvl" id="lvl">World 1 · Level 1<small></small></div>
+      <div class="acts" style="margin:0">
+        <button id="bZ" title="Undo (Z)">↶ Undo</button>
+        <button id="bX" title="Restart (X)">Restart</button>
+        <button id="bH" class="hint" title="Hint (H)">💡 Hint</button>
+      </div>
+    </div>
+    <div class="tipbar" id="tipbar" role="note"></div>
+    <canvas id="cv" width="760" height="760" aria-label="Garden board"></canvas>
+    <div class="tray" id="tray" aria-label="Seed tray"></div>
+    <p class="why" id="why" role="status" aria-live="polite"></p>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <p class="keys">Pick a seedling, then tap a soil square to plant it. Tap it again to dig it up. Right-click or long-press to mark a square as empty. Keys: <kbd>Arrows</kbd> move · <kbd>1</kbd>-<kbd>6</kbd> pick · <kbd>Space</kbd> plant · <kbd>M</kbd> mark · <kbd>Backspace</kbd> dig up · <kbd>Z</kbd> undo · <kbd>X</kbd> restart · <kbd>H</kbd> hint</p>
+    <div class="msg" id="msg" role="dialog" aria-live="polite" aria-labelledby="msgT">
+      <div><h2 id="msgT">Garden grown!</h2><div class="stars" id="msgS"></div><p id="msgP"></p><div id="msgTee"></div><button class="btnp" id="next">Next level</button></div>
+    </div>
+  </section>
+  <aside>
+    <div class="tip"><h2 id="tipT">How to grow</h2><p id="tip">Plant every seedling in the tray. The numbers by the rows and columns say how many plants grow there. Each plant has one rule:</p><ul class="rules" id="rules"></ul></div>
+    <h3>Seed packets</h3>
+    <p class="keys" style="margin-top:0">Clear a world to unlock its seed packet, one of our gardening tees.</p>
+    <div class="packets" id="packets"></div>
+    <p class="shopline"><a href="https://seagullscantfly.com/collection/love-for-gardening/?utm_source=pun-patch&amp;utm_medium=game&amp;utm_campaign=packets" target="_blank" rel="noopener">See all the gardening tees ↗</a></p>
+    <h3>Worlds</h3>
+    <p id="total" class="keys" style="margin-top:0"></p>
+    <div class="levels" id="levels"></div>
+    <p class="keys"><button id="snd" style="min-height:36px">Sound: on</button> <button id="lab" style="min-height:36px">Letters: off</button></p>
+  </aside>
+</main>
+<footer><div class="credit"><a class="logo" href="https://seagullscantfly.com/"><img src="data:image/webp;base64,UklGRiY2AABXRUJQVlA4WAoAAAAIAAAASQIA+QAAVlA4IEY1AAAwvQCdASpKAvoAPj0ejESiIaGRaFV0IAPEsrdpxDe211y+cCJml0v87/S+7FkPxX+P/tHpNWJ/L/2rzR/rB2e9P+ZNzH+l/av/Sv1U9y36e/Xf4BP6Z/iPO99Qv7nfrB7g/2a/cD3hf9T+6nuk/tHqL/33qS/Qx/kfn4+0h/X9//6V/0j+2f0/8fffD89/W/7J+V/9t9WfJR4x9hf7v/6/rN8tfIj1N5mfyb66ffP63/fP93+WH36/r/9z4T/Jf+y9Qv8V/lf9s/sf7S/279pOPQ1//f+gR6xfQv8H/iP3H/w3w6/h/770R+w/+s+4X7AP5X/Tf9B/cP3W/zn//+w/+B/zPHf+2f83/re4F/Mv6P/vP7f/nP3G+nH+g/6H+R/zP7C+3r8+/xH/O/zf+T+Qf+Uf0z/X/3X/Pf+//L////9fd97A/3D/93uc/sP//SU9fy2FznZgIoWenp/+Lrou/zyrk37T/i66Lv88qijXL2U6Ylf/oxeA1tVyhXGCVVj39QwS9QM6Lv88q5N+0/4uui7/PKuTcR4TamQKiyLr9kUeVWiPwWxwfkubxddF3+eVcm/afzcq5JXUhv/9jE39++M9reoBQhqIMuRuUT/i66Lv88qsc5TfmKweVRL//wId/1dB2TX77FyhHyj1MBLqyl9F3+iOH88q5N+0/3w1vo4RP/6tqSsTvfSqCLpyyeA5Gl0hjXjfM5fi+cnPZAutO3ww+b9p/xdmOpkHpStr+bc55VE6rv2ABjT2Wzc5ZAGw4dXE/jZWBfLYA9y6q8/epkGX/0KeBmW69RA+i1/pa0xF4yzMJnAiX4JYPe4Sf6GHQpOM9rYec7tWtAoYq9qCcoMvhkMDhzrGk64YV9x/niGQJfYQHEneQh8qG2X5punyyL8oK+zXcWbFr0+s+ST6OXlaWKWmOM1d366pBzfU8F/zh2/Ol3OC31DFQ/wj01AfBhk+l80Pf2uGLkYxROVjdm4FOXiVoOSHhg9QAmjqej+63DKEB+J2k9lJP3qcRmLvdzja4ry/fyhZNAhEyUvVuyt+sKhC6toPqDx+GCNpOlWU9ipR5zxFg8dGBdamjKvSOI1/ufo1fhuzxn6oic48g3onZOIRMo75hJNpq659JyHxTcF6VGgsfqg4Mx2Oeg170SrenFs3Q1lZBsETbpHjvnP1A+WTNe6m5CwB22ug8o7Ez1SsoR+Zyy+vJy/OfnpvvQCLW160oFLwMkon+wRoEv+Cxo0H4Lg6HkicZkPvLVWelw/Mw3txyD0Xl+jbohbkuLy+/IGfrdYDuc3WOnt9YPcDfRyomwLdBHpV3i3Grt6fFxtReXYxbeE0YV2VPLU9HRh0ztIOkMrEFroDGJrl6LLrbwaKkWDluC3XAC27/rqB8TFgP2i2G6cu7kgzFAE7U+Nu5Kt+bcUIPqoDQJxNYrfFdC6C0D6n0LftP+LrovPaAb44pFESGKzDNLC1wqb+LvchYpf6si7n+fjILjSKI1OWK4tLtAaSAICJEpotLR6cQyizQWO18eKBs6Cj60onRg74j9mlGyfPdncJAaKC32dY3MlGwr1mk+l6ujVhT+Rlr2OIEwQT8HF+7n3ZU+8qnnrN2989nbTy0T8tTreNY0u/W8WPJdSjEXLm8XW8cJ3sThO9wbl9OWW+pUjkqNXmH+yn+pQqvMQtpTDGZZxmH9nu9OEBoHx95bQtyjWHVAVcBiiF0t0XHlzjjLmqOyu88LGAN/dkv7eSV877ES5vF0YB60k/Bq9gKRoU21CT/MjSfeMizBJyXMjiLw2zxtjGxx4YPS91leq8mtqvtMvKOwpvkTRombxzYmIAh8E+iXHEZ2jxgW4A6rTjOEW6pWn2n/F0YB60toZvYQebrFDhj5BRRhGOecXn5w0b2IVGm05EoUSu/rWf9e+p1LJDgN/zKg/zSnkk9xkanc6buQ5UDA/MQP5ctVa0tfu59kcuhYu2lR0tAlaql/42WfwvEpvbKHBAaLF10WklyIdgs2Bi6BZf154YXt6eT7O6gGuS5fWAAP7+CfZ14ZoCgC6vuaN0C62J2yR/vl7Ae1zWpOGbuoJzVYJJht7mff7ENJb01tv3yG7fJbpBHKoL8IJEHMSTAG0LUAAtmoMtUEV8qJd2B+be+I+T3PwgVUniGlVWUlGJOVBJXziULgBEzz/j6sbkJkpTuduoYawAkNeVO9fCmPw7w8GPs49ehIxeQ1Ad8G4sBMd8RBK+27pb+qBk2kypIxlFN+WPUNwqiTSwVpIpjOAe1FKSAIrNUQt0Sjh66XXUP39GxcGgHhlBVKWzgkHRX/Tgw2W/WvEwDT9Cmh67lsmy3FF+39BuVCqANC96hoiPod026KYtp0SNzqWQ0LRO8yULdc3D2K0/r4vlYsDh0vIWISAbIKnxzADjaxJ82hzWjL8DcM7EdOG1h/nPFwlHEdcvyXZEeQwl8j8rpNl0q0efx2784U95LZgI6hie0QUY/SbQET+UC73g6VJafSfPB2L59UO5de0QcGq5RBWtDmkU5xW97K18kNOTvZBoFHP/xto3SQVdHbbe6x3DARVUVtO8sJJo4PfjnVIn5RzSkM3Fc3KotFNuKBEc6CdLWd0WXFlRkQfl+gD097ke6Ya9iAZ2GQ7lgGwAZ6zrg9nLuh1cLEQgTB5sL5n14WKxtqxcCZwcOL5tui7IeIXtz3RX3A86sSNcMwS+o4pV2ABtTaoPbyF1NEckeIXwFTB0SiERvev2WYgdF3UYr/k4CBmePhtp82vtCOh1LzRbIgUjKy8vviPPwUiXguFruXUlzdqNITyajERC17jZq8vDhBZbe68+IDDeP+PJohXkC8JMsz2ArC1OR90Cn/73dsnNBAXUYvXaFpziUopmJv7QNdlNeAMHx6MPD4RK78CkUg2BlUmleCyJFmrf8DEnBIJiMDILV8ufiASkRxgAYu0o5CkQATFKO9SkucJ2VsdiO6TfxcCopo5HOdJu2U8gKP9bItkz4kTOQVs1qPcGtQL8niHsh8LJaIFV4r89+NlwDxSRXX5eEtWx/VtVsU6g7yQYiFZzkep7ayf0lF75tDJfhvzKIYJl9Z366FiPSp3jj7oX8ecRaCi8dIWCLM5ZCkO64d7K0pyr8G75zwGNV6hC+QbUwk9uq9B66ijdEE95fQKsvXtDBeDK2MxcIJcLL3Uc+XuKuMlCF1j7cmtJ0h57EV/YZ5+3+HTPJpGPGq1lJwjzuAvn52YxW2DLaQwWldLTQ95c7Zz6eoMrTK+1I74NwouFH64immHWlsg5QdZN0L41CKfzKPjf5s5BOGdV/P78Z8GiLxDCcxaVmhL/jJXP3jN24QXSx+/eLLScbw8FWqHNLEQA4wRAXljfbgPwq6/JLvY5C9F8sidXWVcJoa2W9x+nV9ggjAGieG5pvlHfXpZ0Fw6HjTtLEE+9fpiqU0rH7nboGqftJOuz/jQATAA0NgqWKSuCmNqPIHxLrMHi36XIU+LvdjSttk3SWKvlDCPR6GvKk4v9NNYJlEzVwBz9eaTAAjYhM2G+B0p6WFyfI0043oba0xuJygHRWUSh11bkEzCUZXuUHUWI4+RxSoRJzPfrbTZPtwY5xdNB6FGHrVZZX0ekbCl6Fpedd8zQKyD3d5ppQa3gsJmOaqfVjMXXfxNdeqj3njoJnVlxLertaNlUixjV0y44rfl+Tsma1JtFBH+HMeA+4CDYnMsN4S97xPNiAAFlxqz301YEqSRVf/4zX/CvJ/L3nBIoT2wwi+w0iCg8ipVnPnt+q6QjjAKGF1lbMQ30QqWF2r9AwAOfXzr6T13YSr169h3rCKlX8BHLSHi8kxljveWlYsyq5yRk+e+d2SRp/xe933wYXiFPN/c8L9GSX9eb6mL2FbyXHOJa31OtTC/8qgwMmrrq2OwGV5yywRMDH7PsCmFObz8G993JYmuriQFiW3oBw6DJ8scQ6XSzWjbXyDqI4tAt6nxLD5kjmUQrY3KpjsXJ+4wrDtRQ+fHRn4QD7dQJD2tLq6eLZz+IcWpsue8BS6Sh3pdN0jtkElZUM5OS0Rfn8SuN+Y3C/2BKh+SFB72dfagfG8Fcf91T6cpT2yHbHUFviyCiPZyw4uH98B/9544szF6nu2IOejSJTee1tC4KEf0D2c4opkXb6HSgeKM0EHbYynNGUK9NX2nG8mbJbbHMWYcPCjwYacbG3v9AJGnWZjZtGhEuavJMgb0jAJsmWDEALdp9VOQHqjfKIaO8GICFTWY6VmiOUFin55loFTGoTfo6pMpj4RakOWodRmrz4x2rsKcdcdzNtN5OxFNa0vqo0hWS518MHkWXQphdq22daS9NVf5aVDy3OnStO9AM16OetG5VqmzTNUKDHMkNodf74sJGE5uXNBRWRAKShqePcJ+bubkpwpppwqozrdAB2eEl5l4D3E0ELeJJgiwmTKIB+61OEnWdZQ+B+xi5m3/Hp+DuJ5X4+NahyU7MnwbPpun4XW9/YfoEtEDwMRjbk/Ja9k6V4aPX/S5dbaECVmB+ptKI3Z+JooSW98Uw12mT/nMwNHnCvzXRDxBLnbAp7p7K3KtsJIwVvaht/ssEbtSdHLT1AiAVHtkvaIvg5We28NuHrwy569En2wuP9CNmjcEP5111Gbh5anyleHxIVEdnXmwn8QteSLBvhZrG9B37PgGLfR9/lNBLOE1NO4v/gitHn2SzDxN35GYzi7a7gOc2DVxKNUE3X2vUyVjBya3UPiJf2DwWWfPW5FV3vcWhUF3d38w4bDEJFhqkr4qYsGrec4ZRwb7kCTaIlytkHgbc6glFpGVI01SxtWJifmNtYcQhR8PsKfF9OSggypAd7ejOQk5iqqO1K5yXdUomzKYhZR2dCiRIX+W77CzzPFcXc6mxZIKpio1N24a1yKUkTsl23gPxpE4UjbNV8+OWTrRLndEk96f0sPuNO8utXXIimB+WjbE/CPDS6Six4Xrt86NyvJ6apZDFrvHgZ9gR3D7N3AGOs7IS98eDu0ismrQr1Wa51W9WLkhCzrkLFAq8O04yUY69DBdy9JVmEjYcQ60jnqBwCgH3G+uF5ItwB2FUJLkHoZpWdclITCwodmRV4Sn7MAla5u45JmdSRzmrrh4oLdjZzgTb3blATmESJEJCaLFLVCXADmvoIw8ndVuiXfvaNwgdSsVazE8i5nFntsFXYmouoeKNMhOjAvkeEE6pauq6jKENiugTVWX5Dxh94UGTsHhTBaWjT7vrUa0bZBnKkyzaqR07KYxU4ig0UILWu3gEfAkUJhRAM6bfLJNFZVxzkoO/L6Wh6ziHx74uXYEovZpdOEgJVIcfj9XZQXHRgwDuXTvG4jKsp+oVwwdFaHy3fRa+TO4yjd3f3POIPpyIFAfrg8vADMvRkFq7C7xtpUiulbyFCG4tatbtUdz53U8TA3hcnTserVqCTbDFzSPIfq6BD+lrEqOGhozMVYidxf+2KWHs3x5i1e63kiyIqf24w4ake0SzECnWzd4+J8T7dU0wzNP7e61jCEB32Aew0e4Nbf6WYz3qV5HEMuRzP/30hXigMkNXLq7AjCHJ/M4UpMMdb2TULwx3qH4AhK7ZEnbaoAEIfW15eqcrl3GZnw+sjHxkL1ATJ0/l1Uvqj4zkfwAIU5AdoXySM+94Fuk69eStWmdSDVNs2gsXpTbnre6YuZRtsHjS3flk4RaZTWq9TSaNRgf+h3jpWkFJ8iboDBk+IKEbXwk1xJCGbZngI4Ku8dFVaG3I4zFDm7Fbc18i4J3CEY0OFAURVk5hsyAhrkMLDvhvLcsJF5MfXERwWX7sgedmYPDhHqTUjrFVMOJvdTIM5UlmAo/myDgVk9OqoJgxSVraOsyJGX3wB8T79OXJB7gBPML8w1XGt3dDdXU1vD1UiU6lBVGx1sY874dZhZvn2Jmwzmvn7TJWHX0xLipL2GP6uQjGtJHW623VuQzohUSmIXuwa94MMMGJob5vKnWrEyrBDKLXU3s4TorX6EjMZ+3Il17empR4gI3LYwryfbf4rAEIRbXSiawqbW+Fpx3NVLI4YQpiFoj+cl26DQl2wTkOSAGDmRs6rnSYjclrhFclEXeK6866A/WYf3uz31WvrhsWUpJXrXckQsdPDAGzV8aqOFyI0L/PwwCyJjhW+xXib26/oC7+3z8DWk/mnAB/a7LYXUFF6bsly4cT2tz5JA0+mP1roNCyJay/mx6KvsmbByCIQOhPmfLa8WbGoAmSlsrcR4MDWzsV3j2WHflP+dh/4eJrtnV2auhUQAdoY+oJiLrp95E/r6ZG6xx4oYrWTRVSSxgTYb34dJJSIJBLM7539bNNRQSNd+EtUR9RTkkEo8qU1CYx/gEtmT7dCYfPJXydqTOG6vlD4woNohD8pHquzYLKXoeEQ7cJiye2vVIecoMuGWkkalmMWGF8dphy/hz1jF1K06Cz97IyikLru/WqRIgNzjErb9Qm75I3lEoiOo0J11CZb49Mp3P1tLcc+jYzUnLZn/+pID1pZfMXrR2Mxcza4Mw89mTVVrQnItMZ8uMrlxYy1FZYFSjnw1v2WhkRD+NeXgwkK7KAH8S1fHwVm7jqGeMlJ6j7Zt3SpdEAnbymA61lVdABeTdFmMJAVnXPtPKoh/szjTkavMO5oZwXMkiozQIVpufB0PW1enkIn9H1seIWitBunYt8q5SQCzAXcp2OEVD0wWFv73IRvfdM/2tD4Jf1O8p4mXVdYdBvIYZrmm4a8yaPAoYjE8S0/StlP0Hc2KzdRByi9HRtURgSOme1+x9sRbtiZLFSGNeRzeQWq/touFhZiQYN42/RZwLD7ZiRE6h3EyIZW1j1/bb0Ba/1zbzGKFpDTnApU4LgxA3xRVd8UzvOYl3LCVamDLJ2whZCnKJzsV+ZbgkX4dHXYlvdBXJfQMOFzKV2w0beUTPiKqeIAsHXziZ+69mcV50aWhoEgSLoBIYfBTxlrl/KoCBaS7EBBUSNNNlJq20PUhaxFlVYon1tmBDuYfJXDUFJhGv86sHhG0KTd9EWz1sPTmgPxb4Gj4ohSCWvF0C8UE+rI9FiehH6HlNOmAAb4aMGfxsym6/yzfPYlVryA3AC9+MnmiZJRHXQNLMZ38yBUXf2Dl0YC2VG3qFgOkTDr4cxwOggsO9/+2nYnQBbcwJYmlTI1UZFWvf3Zw6KvyP5gt7dtCom2RkXv2uImz0wt/K/lBL4eQLwg2d4Ny7qwnCk9kkSt2FhSERODn3BMAF7BF3QBCxNN8iLkWwkyGVqkTi9YTtIF5MEegNb7ryuR+xZB6rNhBwzRSOF9cD3MimQOaYzGT2iUiAD6fhmsZhlcLByEZ2bmMh6iwB1T53mPMk+mk3gjwAXPJBo701ms9qky5byxLjZW0gyayghs4MCKUYgE/vgy+XgeHYKIQGWDQSfRZfVSTLvcB7WQYVER/C5wCsZmCoWT6d3Ek2GD334fwi7MDybEqVGZny1O/O5XSIk3v+9HboCoX3UcYKjSEUazx1boWWkeHTy+CQzJUa72rO1j7aSq06BWz8QBm4wDgd5PzePYWT2QFTJHxPDnzrIQOaL433iUADMCQo5QwORkA8sbYPqqFkNQFyajYXm02q2Th3W2Ux3U9iD2zZmoIfnZQbLT44v9FJPtiZnGslOG/Sq9ypWqhuKrPLyKXm7Ia5PK0NHI7FkzuJABg/MB5lpE0fbSU2CpIDYReun51PBMNzX7Nj3iCKZjqRuhdAAiVJDwpJpMPjILW5j2elwWpFKVMUkQdLL0eP97WtrJQJEWvoigamYuZLHoynL6ElOWC4kzLqFEXIGariS0cxcj/gP6dN2ZaVB/G7iHERqh12IMdXAxUSPBV7c2Wg1atkJ1479RQ6SONI151G4uQ8o4ysV7Rjf7Lt5tuxA0pTCKRw8uF4UgBkCH4PCYBMUHfe64psdKfolurujT5aMIuoT8pIiAeHaHgkaAaukxlbHMfUWnvCTea5PLDzujXOrUukfgAabTDmF224jXWWZs7XSi5IQUYdvb6TEbhG3C452oOPLDXYGX2IzW0iaJmre1++LWyq4ER3nhDntWz/p1ph2iZSUsmjPftEGlIe5UA5GyLeY3CUA0rqCO9rJA4lathy03RfEMSzNJ0KJZUTK4sl40mNwtA1xRHG0nqoaieq+cYwslpQf+TdpX7E3VWsrKP1iNOmDbQspvMB8xjBjDwEazZChsGxhm3l7GXI0hULHL3bK8ZTPJdw6uruae3w7djPWNyDuLxIs2y6VSNF4sRRPt1PsVLzDiSVZWWCdsn09AYKVw3Fwea/cWeM1YCsoA60pY7QXinZ29gcAG21l6nkT8ma2Kxgh+URPvu8GjV57i3ExcjEvVBRTM01oIF1x9HbUw2uawN8CPIadtqrx8dkZFaqAHfi0t64DhUXgwwW9gLnBocl6GoD2XNyfX8k+QYF/9tNXlrRd9FIWPbKjEBNzYG0yPLfxC90gmfBxs0Z7B7ZOZ39W71jgQpRMHaCeGp0I0CqPOJoP/tcnZCZ9pHbQbTJmYpOQ+JJvWSI+Me7a9/zxsBY4UNk+dA3WUh3SHfGckjFJUQVRb6vpRWiyA1KSpNP7BAvNwb9cN85w4I4Orq/CxvXZQI4wttdryeKGKKl7OuffMGREuaNNMQ3h9T2i2GfkjGRVz1bX1i25EErsa8AxlXgGiewHjdwMjtDvlbRkB8kwFmtm4cWUG2SFvubWeqdtCF2wbtytfpuV08eb97pLbMe9BnNYMpU8YxN+g/weC3vwim/YVBJQh1bd1UW70bHUWzfLajgzhhkzLiRSMx5MQwkMyq+H7WMtNQctCJ/PfJ+koAvw+R2PQhFQ4Lzu9b8030Qs+Ycfkmug5Mu/8dMYSr6nCBIR/Z0H9KbXLQG9cKT/JkwXKA5ORd5GCVjcSO5Dp7r4fuFqyShv+O6ICyu6OTUg215FSeeZaPi5yTULBoD3rPX9c4xma8i3q7wFLhvdEPyI86MyPGgvOQd5Otj0sexoub/7XCf/jW6GVwlv/gIuB8KcZARsJbKgx34BmIzo2ie4yox84cwxc0EgFvU3lH0rCLxGkg/WRpM742Y2fQHkQR5RD4hCUUedvEd15lCHtsGACjkR6fYqPnOVlIN28gYu9eey6HS1qqsL2Aun80yjWQUhXJ0LznJYt68lr4TL4/nhdTWu15aURgm7jUDiUBunDGd9nRjYXggwul5PJtc+EZjfPxzbKknZlsPZzISjGoG/UnRTqwIvnFPetrNhDN0TD8CI/3GQaH2ILHwYW603sT8GsdGCbELpXviXGsHG0PMYlZU9tagtd4MA87vdoijAuNQlUzMwrCtbBEPPnd2Wgvgmx+CQJDgh0xjA5h6sGbbkDmVNTsJ0fsmIpJ4DuUNsx4wJUGdf1UNwKA8//XVclegQSACgbVBqiAWXirGkM5aqJ5pDM+rVr3X/A1hS0OZwY9L23M02NH6TTV4JO0Ng2rQGzbVsddvhB7QpmqK/ikTCNyeHptkTG0QTr9sKGa83m2wcqxLPb4zaVvw/5NAfDcNZ3MgDHkl+0iRf4xNiYT86lrw1qGjMGgMHXjejAE5BXeTA8Hfwp5AZFFYSfq+PKm2kE6rp3ybyfmPgWSJFnKDQqiAkuv35albtM0VIxUr6JaD+Twt9IWgO4/P34UgaFZl+QT5/bmyo0NE6hiZB6VipBSCl05IxWx5JyJoodQVgdS4xhGPfckjA345a4ipcJ+vakZ2TrI8qnxnTXsumNeKsuaL2sEMFSfkrYpoNfFXSg5tnjHF/D+Zh9tUgDTAgsy2+fU/NO4wzEknuMDELCczeOn184SXu9f74j2+6sohb1u+QiWobF6enq8cajIe50jPciBKFANHCK8GBFJAhv+32BKShsOK+J+Y5bKw5ukgIdNgVq8dfpKOR2xnoH2/Y/PXkYfBAygQKh4PFaAhww3OKzYuXsuqfPdoD4hKRWEMVQsEf2pyxHdcWt573NLRqqS+vCJGsMt4spKDEPu0LExqhH++jkgspl/8Ythyq6V7iLYrE4ojK4+IeGT7oSScC6ldooRn+JGqKTV0xHLCYP/haT+PqgAZQBe0CCeWZ+5lnA/O1zbMVqTvZNEc74jbmknLF+ngZepcHVHrV5spgi1qzgHcdjA1MYYn6VqCw/HNztydHFvT+rD3nu3rM/rTwR96hkoXjQguCJo7ndv6Yjbhq9iM0qekqKlaHUEvk4eArnQmNp4w+UNMpUdypKUsWXm8XxGUWrB43a4x/Q+oJEfJWRY5wo/MFc2q6NPFgifMsBelbRjRh+QRKAzHIA4UwlMVz771+hqGeWYKTjQKTAYDCWITZONFK/JTjUwWHsXyir5WN96nG++dpy6LGvLdchfsJ/3lOyVBaXVOhGWkbgzZb7M6yzxMX0v6rzp/MuawaDf8QJ4xsa3nHw7LURNkIWGNpzoSlAtmNXhi0NQ3OBYT35U4IC60L3tnsUGPoQ2tXXWbZ0S2bVDtw2rf5MTvSSt7SXwFyqCEkMq8r5U3uBXzwHP9UvBbhmlkPE1/dwGCoMYQrCabNO95feYQ9OjJ23YIVHgFpJ1eQWBvPMFngFpRqtfCgRQvKhuxRMqD+cNx7IpJoVDIq7KLWaThpw656iziZ+N0dIOHr+IfclfFqEzGUDgpRjOSa8zKDVbaP4/s7nGj64Rjs9PfRPV+YNX6E2VO+LZb+Gmg37qmMbr3FfDqpJmfd1Gf+4vsK+YLMMwsIBMb2fAo5XhjubOxFS0xT8vJ4ETH1cHIbaKRXUtAo/8l5cSYal2W6i/BmjKC3W1GIPfn59GV8q9P2ecSt3GbA/xRgh59unhR10Iy2/DJXJdElrAJBaZgRuGLbTP1LAPEnWxTHROmleT7siJenFnMxhTTQI36YVpEkc3k+YHVfSHD7U15/WzAhV7dBhyQwhmaUJS9jXuvpWq9qVXoP2Y+k+hhJtQzafaDjNnOUeB9xzKwVlQwKH1SbHqhKmiqdomcWUOmnvBJMi08w+BGUHi9BD/na6eMyvWDSO6XdInRGFnAwnV7PKrnMX1SQhvV2EY49cuBDAtXyfzMrWzDGw1zYYgEA3UgGjHqUNs+d22RNriDKePWsIRty9JOrfYy8J9xnfJEVb+xnGPswfusmpLaAts4zNPBEaPCzTEBmji3NHWPGThuSgDb6ktyOqma1KPFuaQrSpO9FqNowKOfwttT1QSiaH/uTS/RqNv3RiuowtJt6iUZi1InC5/pKPUtlpUtNmF1CNxRfTNNVYV5WdR6y0Wc6kfyhughg+XHMlMWWKg8P5EcTHa8iZCuBiD3RnxMuCgnNOuZOEWLZGTeEjXeiCKVDRjWXRmj8XN+iD1Fp6PmwAKs3toE6WyzmIsQbYrjaUOaE8jWPALQeqMkVTq8CDIpZ2u7XZfhyfzV3GO569isXsPf2m9uu0Fte9I5I4aou3a57mADVFYbT40QJqsqkNLodMz9nLtzummE9E50nEkCKyiJsfcp/ug5+7iWjQUXZeuzjx8txNS2EZD4f0aO/Ih8xGeuWurg55CeJSF4jnNEAFPy1Q0dcJRlBgYB6W7u3oyaDTB8kyFqxE/49NQZE0Dy6nG4jca8+xMSPhMsBumUP1gFpt841PrRfyC29HFgs2IvkCaYtxaQvz/OFKU9cwt6ubEjK9f89rKIgcaJm2Vw1J8jfVvqoAyLgN0rMxU3Pl7hUrxCsik47CN+BUqRF2RBncRdRfhGKTGTHorvSHiyOCqhECPVRqquv4b/CzsCl6q5dEhDw7ilTVI7CaLz9TW+ljB5lBt8n5i2iJ6e6PSjUu+UoUqZTA9v+OEqyURXGn40SLE7JqsaHDfeID6dJ+/QUUkA3FTMk/SxkG7wj14IDinzgn9tijilKVtSjjKRE/YIIQPavL+2vsza7lCryLKVsCJlLUdCkNAuoN4eEHipxHiwQeh4i4vD1UNrPrSxjIqU6MTLt8OHThy5Yep3kb0+YamfmHWCtk591Xk0v8cebbPrcIyqMlpw7jpQx+EshJssMt67tHUjQt83g1+v1xR3lSjstebW3Uu5RhUwRR4vUCPOBqnSMu87EOYfdmErJeLTEywmfhl0IC4Y+E8g2bW/kofVnSGf3ncZhib1h88EM/I2R/dnzkgd1m8BM8bebVdvvV5ql6moGqY5GpHP2AR/rZgewDTYqnDvQWtOx/uGMN0i7gooNQqNN4QxsqkU+t5cbf4NiBgNnhq2vmCIyqYRGASN+JIH6pY8J4eRlj168JuarOi0cCK/Vm2sPzyXITyYIAAABtZ/93JjBSLXeErU0MuWPoAAALSn0XVAQmXUdDAMiGitqUPPhKNvYK4MGBUkgrf7SSQJAEh8rspBHwAYlHoZPjdm0rVPmb+YvIk0uMZG12HJXmNYlbcF1APacSJAq2rFLKCynvcnnQgI3VjrGiVl+RezabOLCCvbtW2LDQl5pD9ARr6uJxf7M/K7MdsIgniGSJ/5Y2O4IjJqhuZwQAggzCv3qXPsgZNdaeWpU2b2Fm1PPtwe2Z2ud61VgWzg5AhkvgPSAD1OFsy6lBJbrBfBGGuQYU2SbX6AuAPtSK+e8sGgaKCq9hWmk/A01IXSuEagEiAtlVCCyyVV42ldCDZCNXNz8f5JTChFw0riO7RtHhQO7QcEFL46t4rxxU0y08xSGse5uIB+KxkOK44POtXhatTswdDi56hqmXd2VN/7KWjxKr2VziRjfsnqSTlT96DO7STOBcCmCc3rmaYMhyeg8di5k6GDP5Zt1Ti3TYnXKpj4KNItcVpLLZ6foTcM67DEfrmgyHFe7uV2WCFeHKJ3QWsmPU9zNI9pCgQRwDLv3U0vMNThwdO7hJLn4Mvjh46QMpPjv0uf7OzcIn94q1Q63TpEkUjoeiIjmMFRmidm3+9SdBwIxlRhwv/YJHdWxIj9UeRe7DDeL37DLbUmfrcUsnV7ty5gfMrsvWn3hVSKfodkM3/arpQuf65bwrlNCyDcYz9W4h+qL+ofs5ybk2VOFtS/GhqfAJFx3LHLKTmpq2YWRShdAwg330Txw3afVfYCfmAqb5GaUQALAtOsxA29GvqpMu9G7xVDDZDIXuL9eS6tGP3jnn/i5HxBv4DoElCN0zqyvtDZo6UV958nEc9QXHBbeXXT1SOyiCggWLTq2JeZRC+VyTWpYmZfvI79SfbsttGF+LeEFcvTa8uFzF66bt39LumsNYPkrJrwd8qutlDrp+ahsFFZ8hqUrvtg6wFRuydLJWH9zllB8lMuu3Pd3hiS0sYkjCu2VrztxGCfQImDmn9jIO3KFeArhmDp/pdNlgmfm3PHZeDMrw1/8JlEnrr47fplsoMaJVFB+pvyhu9NixYc+yJKKDMeud594lHPg2qxZO44Zb01CqK6wMPQOtWDgQEZedfdxrO5BYRcXnn0FFdMO/f5J24O5l5h7oRjw7294zBqLGWNLJhpRv/0Mo3wFBvwQ0HDOwXVSmtqvpS2gmQYC+gXSAkmxznZ3YK6bpJxKzG2NLHF1+haaJp4MhdrM981LGPIVX7b6Vx/TlpOrVSCrTZN4Qeug8eb4mM6XAi9mXpOxkYDnNrRo21Lk/mUVQ1N71Lt/bwBjwwpy6A92wWleHlz1LY8WrEqQ7/J+ojSOu9Jp2j8Xwbn5tvIuccMDZzk3Jsp6Wsre71oHDWSGRJNa5pmRqn1K0/9W+lCUA8zuSkAvTa2DUjWKp5B+u+BQ85PrMbAblh5DEt/NTu88qJjxKLlVR9Qeeg/8lvEjr2owZsoqUIcXWf6v/auvc29NjyErXTaIj8vIW6oSZ2sVdKeK2eBA738mSSgSmNe8JHfCnRbAJsjFnx4cRyf+wLZG4qPNAXqBxSj9/n5NINEu7Uq60Ln12bYchv4nYOBryj6YzovT+hyWYnE9z7Urf3JubKrGN77dO85takZyWUbpeM64/NvUSeH5elIEcpFCLuRxnUB1orAPeEPgAh5Rh1Mxm44y+xrjjckO6ouiqVBbzcgpyWtm4Pvs4cxDTw3QnReJDoNOOEI6w5t1ezQK09aI9lEZczsprK+5NPbtoxMSG4XCI2HjjIbbooZr6kSgSa0kw6jnsiCG7sBFlvNuLf9UtXmEgUN4Il+Ymjs7Hk6IiuW0aQHAtF1a22ryi1d7zvUJh0n/6mj5oeSjw6qtOPzkRjlkTUZ7O058OAFYhcLei8CEZhhPHn9PhKGkI+6tR6XGw1PGY4vNL/Vu67+k2lahfKg33AbuS7vooaxaYvdORU5s1VBdvYNPn6b/gxuSBQB3RgVtJS4VT6h866t/IRDgphtfwOItG4Fl2Ppqyjzm8jEHdl37vlh8sArVv1KzM27Jq5BOK3NasNUuGcvYydux3ZaPoxvbOQcP4ZfqJ198hBmqdZiqsrqSyMbJ06omlslf/cWZ3FVLMoVdyMc7SQmZIX8AI/jd6QWIv4MGH43ttqIRskHkb6ldMd4oBUiLN1k8O1jWNiF81D524u37ifReG8B5GtWdIJB5bzZ/ZOcY8mAL6q4sFwFI2lBgUUUKwjkn98wMmP7Fb3M9rhdVwyWWl9Mz+qOfck7QPif7O7/cUpiY0NqpUn6fkvoee2ktBbF6/PLW9ZB2Cz9OPVZquzs3tfKM8YRL1Rxx2cH9Kkd7YYvMj8q5CK07qqpFAo1IE4+ZSSmJJ2SKxVRYstIESa7wWlQ5Gw4kqqZ4RDPWPh5AsFZ9K5YF6qdKVEP44Z5TwqTW3m3apX7hG0CqAjFigW6sxpnuEvTMiz+OKQ6HcfanhwGgKkaLVF0sNeWazWBlmsV4+u1ngrm2oq8HyCXZ4a+spmRdI8CFTPlH4aRDVPhO8UyErbVW0xO8q/HX2mTIY9zlYySEF5tofkwctkoF4WByGctG42xtNkSEWxCM0pyMZ8jDBZkgYAKrmk4OiM+DpEUlkQxyJ8Gz5i2raqE7fHvKqrSy2cBB2NxGRMFYh4Hpw5sIapF9VT2mfzo/PfEwxibkNk9s6SPhAR2yRyuyT9j6pgXKPirWG2AFuh4mK7iswCADJrvOEfQI1dkkAMp8yq7BCYOH8LYVZveQOR1Qs/tX+LqiNk3eaIWoXlDgQNDLgN/+rmkdvcH4rM67HWpzXaK8A+C+xR2xGodZPUEW/BK4+F4izTNoQTI89Dyzw+AI4OYDIxvSC89zUqsvWrcJmLPxDJ5XYlhKBXyw4z/jt1ULm4sB2bmdqovriY+YslzlFKND5QAQx4HUwgTYGXzk3UnRMcIQ0aCc8tQlsr7Y8yUpsfKrwcvpzVYsziK1nwQvbIEjtBWyAolw5B9cwLDSWAW+qvBxouOcDWvPiZ+XRY9ogxOytSB6n87l8RHUN8fDweOBLPZ0NXQ3bU41B1MBQxwlESCa+ypLjeSG09zHCNpeg3LRkhJNVA1Lgop3/ZNDLlWJ7YvShxngZsXIJwE9n9wbErYh2yra4nHvXGjVfwinEPmUXbaqGTgtVhfhqeN29oFNMlMpI4B1YHiyNL881LUxRFD2tUyM1z258PWB3DHd1D3QBYE9xRKiveiC6UYkWl+AbdF8PJobo6lDmquxqfvayU4HlHwblzqTK4Qt7mnECyTWrJPq0W79JqM743/HsNS8w7DubV4BW1HFli4pzTLiECLDqIkn+/kmefD00cS4v8lO6VR8tqXz/ppBC8jkzK0CxcFLK+1qufIBIMfEyuTBmXz6I2u5VO851JPVpd3HvEkffcnfthsPiyZvIjZNOnExPLjF69nn/ljPJtwAGNNgKHxZ4oexPGvGKaFr6p9iFwXX7YZt1XmtGIMqpEczQ/hgDFs5RIuSwuJGx0Dy336pq0bwBJY+SoCe0Ty5cKZ6rmKxx0pX0176xdiXdsrVD68rwf9/RccRC7lNagcXakO2KR7rSKuIeXQEeNW3Y+SexnGysOsCOQ/HzUoDMomPKwfftK9qSC5MgwTsXWOYmtVF85U6vaccLmj/couPJG8mvkWLKEf6GbADx7sL5l9qsHtftDtf7098FjgtOTBf2wlFkM3e/9pmHYUEoMzXQoyw6//G+F351J+3kAO1vvZENDmPBn3AmzcryERvQMIBLfJfmhWWvUIUbhsXoIhd4nz0f/8jN+PzoZf6SeH4OWnM5rQxQRgEBO1XJjr8Uo2YRHzQGtS12kIaCMoaeRJ8FWUwMJ7IDAfBJOEin50W8EmqFF0one57Qr/CejdmeNaqlgbVuq6yexqer2/to1ABAe3jQLxze5rHgXWQJ5nLrS/4WXCS9Qe2GA+rYqRxI1eqsqU144kPornCdGwgiKM7Da99+i2L5nW91LzuSDSHvYQcjIvZE0nB/RI0TUULqsDtVix9OicealQLXshfwZ5VVXx/4g/T3uAdEqp2TDum6kSm+bb1F4cMxd2tMH+IQNdaXAaexh80hEdUkkNEKZP7QGxZATr82qfM+hdszZOqAs7NF+7mAybPqF0wxwhKdRToWcnbjhaO9ZbCDmfw1pOx1biKJSn5ZUIZQ4qBKMKGmWhqaymP84HHlGKMNKt4Dpggcq/TI0HbyAXzQuuCbp2qyhmCwD5aH8L/kd3fSUhpBExlTMEJNjeFMVXtCxwZd8IFwZUKQRmXip118zggJDgHZmNkos1450+MgwdOKuH5lKuzazjv50C7ySM9sSj5TRD2qAFR5RxSRo4Ks+tAeK6mmPWiJot1Qama2f+HifLuIxQ4XnZhiTW+hwqK2rmC+YuJew9GnJAKG4dUwa/QMM/6fq2UyQIJAQ/NDq6Qg1BHI7EE2SSAuP8ill+XCgdhWBINznS9j4fwBGCLH9PtqPIkVsqgA3lOAZ6Os6BFaXfjHWhksyFC8Mt9v55cGyTQsxWiTLVd7lIb8MfSv/uw+LYX8GpFeIRuBSA2Km91xYBNwojbahfsp8ArwHbNZRRp42joeE4ypAmKFO5QXkCflvE7YFotZhHor2MB9k0evbX5chwtTAAJDfKeGua9oL9Ns3mbqjpYWttPZ8aqli+i4bcowjyQ2liks/u6jfEGUM0wsd0r5jaLtF0pvNUiQlQT/T5Q+JqokgNzYJoId+lHw60TAUWK0tlDJ9e8w+2fX/CB4CJ1EPNlrG7QTcurOW5ki7J6q8CAT5886+Z84lGwY+OJE1Xm6+DyAOjDI384nVXpDAkOBwm5gNDu7KOETEFQhldFi7byjVPgav+i+/+G2s37PBT5utJAwg2O6qY+TBjZQ78DK//AN0DsilmxOLUowO2J6tBIHoaWPcCSJL+EM0xfF6s2ql5GwJjpRZcQzBVSoAqXbmkpbBZwBNjmW5mEj7ttW4mICgzoKNIDXqFCMizj4gFU2JE94G5RMGpKThCx7MkhRK2M/EYpje6yVQWVwB6pUj0L3aHUaLHVgrKqBJlILW9783ElVh2jxa8G6HNZ81QMkU5QscfznHou2tzYzv6EemIF8E9U85udptj2kdVIAc4JqWJevs9SfRWwhaJbpB+ORIHzSBCepawsf4+STAJYAnNSUzswS2Pzrv3I370x80TZXsDCR9eqogCVd2hmzn7uFbk749DdAap7n+niCHg5tM7gdv69xbXxZRqdaVHclUMo9VKcTjvZuo4QwjEr5E1Co4XwHpgU7XZZFv7wwSKCs59L6rk1Q8Gt1hplVHipbP2b2Ayv5BYqEs8V0cQGw7BhcR4Gwes2D/iV4zZDGYmjmeVaDJToFwueNe7he4iF5Hua0dZBjYC12oqC34cfjsllNGpcEz+2vAt9LvRtY6YQBQZUFGE8wcVFfryLeY/5leqMJFzCZ2IK57jtl+/lO7Ih9unisgSHKiE0v/J9Kim3GcYozHf4dh/Mvb1Nu+nwwEUNvCBttoXa/kWCMxsVypg64GmLpe6TeSxAFEdIqTvq3id8+ycxfEHGDAROd4enhWWUU3UlR9RyXQ86Nvz/9+TXZWBkC0EQSQ6QBC4cFZSES2UcybOeBR06iTFVmLy8JbrwVNqai6ZD4EYnWYcea6cRR/LZuOyAVZZlons7RLidnxQqFEVoYcv0wrzKv3nLoUxxgZrFZlOnRhx77NY483WxyQFwy3WWz8JyAa5xwCfT6/wn2970wDJcv97yuHs0XRNY+Z4UtH76oBbswQdtzkcvkXggi1ad+MJIp1Oe4wowDSLUHoUyx9MfpHGMQAJlnvqfNPUuWa5IQZi1H7kIuImPCYAOUQBCQ8hZ0ZP1ZgASF+9FDGBWswvN6oCAncnyzDGp8YJSThzQOPoJNm8jndPQAABFWElGugAAAEV4aWYAAElJKgAIAAAABgASAQMAAQAAAAEAAAAaAQUAAQAAAFYAAAAbAQUAAQAAAF4AAAAoAQMAAQAAAAIAAAATAgMAAQAAAAEAAABphwQAAQAAAGYAAAAAAAAASRkBAOgDAABJGQEA6AMAAAYAAJAHAAQAAAAwMjEwAZEHAAQAAAABAgMAAKAHAAQAAAAwMTAwAaADAAEAAAD//wAAAqAEAAEAAABKAgAAA6AEAAEAAAD6AAAAAAAAAA==" alt="Seagulls Can't Fly shop"></a><p>Pun Patch is created by <b>Seb Harmsworth</b> at <b>Seagulls Can't Fly</b>. Every pun in the game is a T-shirt in our <a href="https://seagullscantfly.com/collection/love-for-gardening/?utm_source=pun-patch&amp;utm_medium=game&amp;utm_campaign=footer" target="_blank" rel="noopener">Love for Gardening collection</a>.<br>G064 · v1.0.0 · 10 worlds, 100 levels, every one proved to have exactly one solution by an automated solver.</p></div></footer>
+<script>
+// Pun Patch rules. Pure functions shared by the page, solver, generator and tests.
+// Tiles: '.' soil  '~' water  '#' rock  'T' tree  '|' pea cane  '0'-'8' garden marker (counts plants in the 8 cells around it)
+// Plants (only on soil): P pea  C corn  R rice  G grape  B berry  K cactus
+// A level: { name, grid:[strings], tray:{P:2,...}, given:{cellIndex:plant}, rows:[n|null], cols:[n|null] }
+const PLANTS = ['P', 'C', 'R', 'G', 'B', 'K'];
+const PLANT_INFO = {
+  P: { name: 'Pea', rule: 'Climbs: must touch a cane or a corn (side by side). Peas never touch each other, not even corner to corner.' },
+  C: { name: 'Corn', rule: 'Grows in rows: must touch at least one other corn side by side.' },
+  R: { name: 'Rice', rule: 'Thirsty: must touch water side by side.' },
+  G: { name: 'Grape', rule: 'Sun lover: no tree or corn around it, not even corner to corner.' },
+  B: { name: 'Berry', rule: 'Grows in pairs: touches exactly one other berry side by side.' },
+  K: { name: 'Cactus', rule: 'Prickly: no plant around it, not even corner to corner, and no water beside it.' }
+};
+const ORTH = [[0, -1], [-1, 0], [1, 0], [0, 1]];
+const ALL8 = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
+
+function parse(level) {
+  const H = level.grid.length, W = level.grid[0].length;
+  const terr = [], soil = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const ch = level.grid[y][x];
+    terr.push(ch);
+    if (ch === '.') soil.push(y * W + x);
+  }
+  const nb = (dirs) => terr.map((_, i) => {
+    const x = i % W, y = (i / W) | 0, out = [];
+    for (const [dx, dy] of dirs) { const a = x + dx, b = y + dy; if (a >= 0 && b >= 0 && a < W && b < H) out.push(b * W + a); }
+    return out;
+  });
+  return { W, H, terr, soil, orth: nb(ORTH), all8: nb(ALL8) };
+}
+
+// v(j): terrain char for non-soil, plant letter or '' for a decided soil cell, null for undecided soil.
+// Returns false if cell i (plant or marker) already breaks its rule, true otherwise (may still break later).
+function cellOk(P, i, v) {
+  const t = P.terr[i];
+  if (t >= '0' && t <= '8') {
+    let c = 0, u = 0;
+    for (const j of P.all8[i]) { if (P.terr[j] !== '.') continue; const s = v(j); if (s === null) u++; else if (s) c++; }
+    const n = +t; return c <= n && c + u >= n;
+  }
+  if (t !== '.') return true;
+  const p = v(i);
+  if (!p) return true;
+  return plantOk(P, i, p, v);
+}
+function plantOk(P, i, p, v) {
+  const o = P.orth[i], a = P.all8[i];
+  if (p === 'P') {
+    for (const j of a) if (v(j) === 'P') return false;
+    let open = false;
+    for (const j of o) { const s = v(j); if (s === '|' || s === 'C') return true; if (s === null) open = true; }
+    return open;
+  }
+  if (p === 'C') {
+    let open = false;
+    for (const j of o) { const s = v(j); if (s === 'C') return true; if (s === null) open = true; }
+    return open;
+  }
+  if (p === 'R') { for (const j of o) if (P.terr[j] === '~') return true; return false; }
+  if (p === 'G') { for (const j of a) { const s = v(j); if (s === 'T' || s === 'C') return false; } return true; }
+  if (p === 'B') {
+    let c = 0, open = false;
+    for (const j of o) { const s = v(j); if (s === 'B') c++; else if (s === null) open = true; }
+    return c === 1 || (c === 0 && open);
+  }
+  if (p === 'K') {
+    for (const j of o) if (P.terr[j] === '~') return false;
+    for (const j of a) { if (P.terr[j] !== '.') continue; const s = v(j); if (s) return false; }
+    return true;
+  }
+  return false;
+}
+
+// Full check of a finished or partial board. board: array (length W*H) of plant letter or '' per cell.
+// Returns { bad:Set of cells breaking a rule, rowsC, colsC, rowBad, colBad, left:{plant:n}, solved }
+function check(level, board, P) {
+  P = P || parse(level);
+  const v = (j) => P.terr[j] === '.' ? (board[j] || '') : P.terr[j];
+  const bad = new Set();
+  for (let i = 0; i < P.terr.length; i++) {
+    const t = P.terr[i];
+    if (t === '.' && board[i] && !plantOk(P, i, board[i], v)) bad.add(i);
+    if (t >= '0' && t <= '8' && !cellOk(P, i, v)) bad.add(i);
+  }
+  const rowsC = Array(P.H).fill(0), colsC = Array(P.W).fill(0);
+  const used = {};
+  for (const i of P.soil) if (board[i]) { rowsC[(i / P.W) | 0]++; colsC[i % P.W]++; used[board[i]] = (used[board[i]] || 0) + 1; }
+  const want = totalPlants(level);
+  const left = {};
+  for (const k of PLANTS) if (want[k] || used[k]) left[k] = (want[k] || 0) - (used[k] || 0);
+  const rowBad = level.rows.map((n, y) => n !== null && n !== undefined && rowsC[y] !== n);
+  const colBad = level.cols.map((n, x) => n !== null && n !== undefined && colsC[x] !== n);
+  const solved = bad.size === 0 && !rowBad.some(Boolean) && !colBad.some(Boolean) && Object.values(left).every((n) => n === 0);
+  return { bad, rowsC, colsC, rowBad, colBad, left, solved };
+}
+function totalPlants(level) {
+  const t = Object.assign({}, level.tray);
+  for (const k in (level.given || {})) { const p = level.given[k]; t[p] = (t[p] || 0) + 1; }
+  return t;
+}
+
+// GENERATED by tools/make-levels.js from src/worlds/. Do not edit.
+const LEVELS = [{"name":"First Sowing","tip":"Peas climb canes, so every pea must sit right beside a cane (side by side, not corner to corner). The numbers say how many plants grow in each row and column. Here row 2 and column 3 each need 1 plant: tap that square to plant your pea.","grid":["....",".|..","....","...."],"tray":{"P":1},"given":{},"rows":[0,1,0,0],"cols":[0,0,1,0],"solution":"......P........."},{"name":"Counting Rows","tip":"A 0 means nothing grows in that row or column. Right-click or long-press a square to mark it with a dot so you remember it stays empty. Then find the squares beside a cane that the numbers allow.","grid":["....","|...","....",".|.."],"tray":{"P":2},"given":{},"rows":[1,0,1,0],"cols":[1,1,0,0],"solution":"P........P......"},{"name":"Personal Space","tip":"Peas need space: two peas can never touch, not even corner to corner. If a rule is broken you’ll see a red ! and the line under the board tells you why.","grid":[".....","#|...","..|..","..|..","....."],"tray":{"P":3},"given":{},"rows":[0,0,2,0,1],"cols":[0,1,1,1,0],"solution":"...........P.P........P.."},{"name":"Shelling Out","grid":["....#.","...|..","..|...",".#....","....#.","...|.#"],"tray":{"P":4},"given":{},"rows":[1,0,0,1,0,2],"cols":[0,0,2,1,1,0],"solution":"...P................P...........P.P."},{"name":"Peas and Quiet","grid":["......",".|#.|.","......","......",".....|","....|."],"tray":{"P":7},"given":{},"rows":[1,2,1,1,0,2],"cols":[0,2,0,2,0,3],"solution":".P.......P.P.P.........P.........P.P"},{"name":"Sweet Peas","grid":["#|||..","......","...#.#","......","...#..",".|...."],"tray":{"P":3},"given":{},"rows":[0,1,0,0,0,2],"cols":[1,0,1,1,0,0],"solution":".........P....................P.P..."},{"name":"Up the Garden Path","grid":["|.....","...|..","......",".....#",".#|...","|...||"],"tray":{"P":6},"given":{},"rows":[1,1,0,1,1,2],"cols":[0,2,1,1,1,1],"solution":".P........P.........P........P.P.P.."},{"name":"Pod Cast","grid":[".......",".|.....",".....#.","...|...","#..|...",".#....#","......."],"tray":{"P":3},"given":{},"rows":[0,0,1,0,2,0,0],"cols":[0,1,1,0,1,0,0],"solution":"...............P..............P.P................"},{"name":"Pea Green","grid":["#..#...",".......",".......","|......","...|...","|....|.","......."],"tray":{"P":6},"given":{},"rows":[0,0,0,2,1,2,1],"cols":[0,2,0,2,0,2,0],"solution":"......................P.P........P..P.P........P."},{"name":"Peace at Last","grid":["..|.#|.",".......",".......","..|....","......#",".......","|..|..."],"tray":{"P":5},"given":{},"rows":[1,0,1,0,1,0,2],"cols":[0,1,2,0,1,0,1],"solution":"......P.........P.............P............P..P.."},{"name":"Knee High","tip":"New plant: corn grows in rows, so every corn must touch another corn side by side. Corn also works as a cane for peas.","grid":["...|.","|....",".|.#.",".....","....."],"tray":{"C":3},"given":{"0":"P"},"rows":[1,2,1,0,0],"cols":[1,0,2,1,0],"solution":"P......CC...C............"},{"name":"Cob Web","grid":[".||...","....#.","......","......","..#..|","......"],"tray":{"C":4,"P":3},"given":{"5":"C"},"rows":[2,3,1,1,0,1],"cols":[0,1,0,2,0,5],"solution":"...C.C.P.C.C.....C.....P...........P"},{"name":"Ear to the Ground","grid":[".....#.",".....#.",".......",".......","#......","...|...","......."],"tray":{"C":3,"P":1},"given":{"14":"P"},"rows":[1,1,2,1,0,0,0],"cols":[1,4,0,0,0,0,0],"solution":".P......C.....PC......C.........................."},{"name":"Stalk Market","grid":["......","......","......",".....|","......","#....."],"tray":{"C":3,"P":2},"given":{"0":"P"},"rows":[2,2,1,0,1,0],"cols":[2,2,0,0,0,2],"solution":"PC....CC.........P...........P......"},{"name":"Maize Runner","grid":[".......","......#",".......",".......",".....|.","...#...","......."],"tray":{"C":6,"P":3},"given":{"8":"P"},"rows":[4,4,1,1,0,0,0],"cols":[2,1,2,1,0,4,0],"solution":"C.CP.P.CPC..C......C......P......................"},{"name":"Three Sisters","grid":[".....",".....","..|..",".....",".|..|"],"tray":{"C":5,"P":4},"given":{"7":"C"},"rows":[2,1,0,4,3],"cols":[1,2,4,2,1],"solution":".PC....C........CCCPP.PC."},{"name":"Pop Up","grid":[".......",".....#.",".......","|...|..",".......","...|...","......."],"tray":{"C":3,"P":3},"given":{},"rows":[1,1,2,2,0,0,0],"cols":[3,2,0,0,0,1,0],"solution":"P......C......CC......P...P......................"},{"name":"Corny Joke","grid":[".|....","......","...|..","..|...","......","......"],"tray":{"C":4,"P":2},"given":{"5":"P"},"rows":[1,4,1,0,1,0],"cols":[1,1,1,1,0,3],"solution":".....PCC.P.C.....C........P........."},{"name":"Husk Hour","grid":[".......",".......","|......","....#.#",".......","..#....","......."],"tray":{"C":4,"P":3},"given":{"26":"C"},"rows":[0,3,4,1,0,0,0],"cols":[1,1,2,0,2,2,0],"solution":".......P.P.P...CC.CC......C......................"},{"name":"Field Day","grid":["......","...|..","......","......","...|..","......"],"tray":{"C":5,"P":3},"given":{"0":"P"},"rows":[5,1,1,0,2,0],"cols":[1,2,2,1,2,1],"solution":"PCC.CC.C.......P..........P.P......."},{"name":"Paddy Field","tip":"New plant: rice is thirsty and must sit right beside water.","grid":["...#.","#~.#.","#|.~~",".~~..","....."],"tray":{"R":6},"given":{},"rows":[1,0,0,3,2],"cols":[1,2,1,1,1],"solution":".R.............R..RR.RR.."},{"name":"Wet Feet","grid":["......","....#~","......","......","..|.#.",".~...."],"tray":{"R":5,"C":1,"P":1},"given":{"0":"C"},"rows":[2,2,1,0,1,2],"cols":[3,2,1,0,0,2],"solution":"C....RCP.........R.......R....R.R..."},{"name":"Puddle Duck","grid":["......#",".......","......~","...|.~~","#..#...","~....#.","......."],"tray":{"R":3,"C":1,"P":1},"given":{"15":"C"},"rows":[1,1,1,1,2,0,0],"cols":[0,3,0,0,1,1,1],"solution":".P......C......C.........R.......RR.............."},{"name":"Rice Pudding","grid":["......",".#....","......","......","....~.","~....."],"tray":{"R":6,"C":1,"P":1},"given":{"8":"C"},"rows":[2,1,0,1,3,2],"cols":[1,2,2,1,2,1],"solution":".PC.....C.............R.R..R.R.R..R."},{"name":"Grain of Truth","grid":[".......","~~..#..",".|..~..","......#","|...#..",".......","..#...."],"tray":{"R":5,"C":3},"given":{"1":"C"},"rows":[4,1,3,1,0,0,0],"cols":[1,1,2,1,2,2,0],"solution":".CC.CC...R....R..R.R.....R......................."},{"name":"Water Works","grid":[".~~~.","|....",".....","....~","~|..."],"tray":{"R":3,"C":3},"given":{},"rows":[0,2,2,1,1],"cols":[1,1,1,2,1],"solution":"......R.C...CC.R........R"},{"name":"Brimming","grid":[".#..#..",".#.....",".......",".......",".|.....","..~~...",".~~...."],"tray":{"R":4,"C":3,"P":1},"given":{"14":"C"},"rows":[1,2,2,0,0,2,2],"cols":[4,1,2,1,1,0,0],"solution":"P......C.C....C.C...................R..R..R..R..."},{"name":"Rice and Shine","grid":["......","...~~.","...~#.","..|...","......","~#...~"],"tray":{"R":6,"P":2},"given":{},"rows":[1,1,1,1,3,1],"cols":[1,0,2,1,2,2],"solution":"....R......R..P......R..R.P..R....R."},{"name":"Long Grain","grid":[".~....","~~~~..","......","......","~.....","......"],"tray":{"R":5,"C":2,"P":2},"given":{},"rows":[0,1,3,2,2,1],"cols":[2,1,1,1,0,4],"solution":"...........P..RR.CR....C.R...PR....."},{"name":"Monsoon","grid":[".......",".......","......|",".......",".......","~.~~...","......."],"tray":{"R":5,"C":2,"P":3},"given":{},"rows":[3,1,0,1,0,2,3],"cols":[2,3,2,1,1,0,1],"solution":"PCP.....C..................P........R..R..R.RR..."},{"name":"Sun Trap","tip":"New plant: grapes love sun. No tree or corn may be in any of the 8 squares around a grape.","grid":[".....","...|T","...T.","....T","....."],"tray":{"G":4,"C":2},"given":{},"rows":[0,1,1,1,3],"cols":[0,4,0,1,1],"solution":"......G....G....G....G.CC"},{"name":"Shady Deal","grid":["...#..","#~..T.","..T...","......",".T....","..#T.|"],"tray":{"G":6,"C":2,"R":3},"given":{},"rows":[5,1,2,2,1,0],"cols":[2,2,2,0,2,3],"solution":"GRG.CC..R...GR........GG.....G......"},{"name":"Vine Line","grid":[".#....","..~~..","......","....T|",".T....","......"],"tray":{"G":3,"C":3,"P":1},"given":{"0":"P"},"rows":[1,2,1,0,1,3],"cols":[2,2,0,1,1,2],"solution":"P.....CC.....C...............P...GGG"},{"name":"Tree Huggers","grid":[".T~...",".T~...","....|.","......","..T...","......"],"tray":{"G":5,"R":1,"P":1},"given":{"17":"P"},"rows":[1,1,3,2,1,0],"cols":[2,0,1,1,3,1],"solution":"....G.....G...RP.PG...G.G..........."},{"name":"Sunny Side","grid":["T......",".......",".T.....",".......","~~~....",".T...|.","|....T."],"tray":{"G":2,"R":2,"P":2},"given":{"17":"G"},"rows":[1,0,1,3,0,1,1],"cols":[0,2,2,1,0,1,1],"solution":"..G..............G....RR..G..............P.P....."},{"name":"Bunch Break","grid":["....~","...~~","...T.",".T...","....."],"tray":{"G":6,"C":3,"R":2},"given":{},"rows":[2,3,1,1,4],"cols":[3,2,2,2,2],"solution":"..GG.GGR......RC....CC.GG"},{"name":"Raisin Hopes","grid":[".......",".......","..|....",".|T....","..~....","T.~....",".~....."],"tray":{"G":3,"C":2},"given":{"6":"P"},"rows":[3,2,1,0,0,0,0],"cols":[1,0,1,0,2,1,1],"solution":"....CCPG.G........G.............................."},{"name":"Grape Escape","grid":["#.|..|",".~~.T.","~.T...","......","......","....#."],"tray":{"G":6,"C":2,"R":1,"P":1},"given":{"11":"C"},"rows":[1,1,2,1,1,5],"cols":[2,1,2,2,1,3],"solution":"...P.......C....CCR.......G...GGGG.G"},{"name":"High Noon","grid":["~......",".....TT","....T..",".......","..#.~..","....~.|","..T...."],"tray":{"G":6,"C":4,"R":1},"given":{"25":"R"},"rows":[1,3,0,1,1,2,4],"cols":[1,2,0,2,3,2,2],"solution":".C......C.CC.............R........G...R.G.G...GGG"},{"name":"Raise the Roof","grid":[".......","...#...","|TT....","....T..","#.....|","..T....","......."],"tray":{"G":6,"C":3,"P":1},"given":{"19":"P"},"rows":[3,1,2,1,0,1,3],"cols":[0,1,0,1,4,2,3],"solution":".G.PC......C......CP.......G.............G....GGG"},{"name":"Pair Up","tip":"New plant: berries grow in pairs. Each berry touches exactly one other berry side by side.","grid":["..|#T",".....","...~.",".~~~.","....."],"tray":{"B":6},"given":{},"rows":[1,1,0,1,3],"cols":[4,0,0,1,1],"solution":"B....B.........B....B..BB"},{"name":"Double Act","grid":["......","T~~...","|#....","......",".#~~..","...~.."],"tray":{"B":6,"P":1},"given":{},"rows":[2,2,0,3,0,0],"cols":[1,0,1,3,0,2],"solution":"...B.B...B.B......P.BB.............."},{"name":"Berry Good","grid":[".......","..#....","|....~~","....~~~","......T","....T..","......."],"tray":{"B":6,"R":3},"given":{},"rows":[4,3,1,1,0,0,0],"cols":[1,1,0,3,0,2,2],"solution":"BB...BB...B.RR...B......R........................"},{"name":"Two Peas... No, Berries","grid":["..|T.#","......","..T...","~.....","....|.","..#T.."],"tray":{"B":6,"G":1},"given":{},"rows":[1,2,3,1,0,0],"cols":[2,0,0,2,3,0],"solution":"....B.B...B.B..BG....B.............."},{"name":"Strawberry Fields","grid":["...~..","...~~.","...#T.","..T...",".#~..#","..~..."],"tray":{"B":8,"G":2},"given":{},"rows":[0,1,1,3,1,4],"cols":[3,1,0,2,1,3],"solution":"......G..........BG..B.B...B..BB..BB"},{"name":"Pick a Pair","grid":[".|..T..",".#.....",".......",".|..#..",".#...~~","......~",".....#."],"tray":{"B":3,"R":2,"P":1},"given":{"24":"B"},"rows":[1,1,0,3,1,1,0],"cols":[0,0,1,2,0,1,3],"solution":"......B......B.........PB..R...B........R........"},{"name":"Couples Only","grid":["....|","....T","...~.",".T...","..|.."],"tray":{"B":8,"G":3,"R":1,"P":1},"given":{},"rows":[1,2,4,2,4],"cols":[2,2,4,2,3],"solution":"..G....BB.BBR.B..P.BBB.GG"},{"name":"Berry Patch","grid":[".......","...#...",".#.....","...#~..","...T~~.","....~..","..|.~.."],"tray":{"B":8,"G":1,"R":3},"given":{},"rows":[4,2,3,1,1,0,1],"cols":[3,1,2,1,0,2,3],"solution":"GBB...BB.....BB.BB........R.......R............R."},{"name":"Jam Session","grid":["......","......",".....#","......","...~.|","..~~|."],"tray":{"B":5,"G":2,"P":1},"given":{"3":"B"},"rows":[4,2,1,1,0,1],"cols":[2,2,2,1,0,2],"solution":"B.BB.GB.G....B.....B...............P"},{"name":"Seeing Double","grid":[".......",".......","....|.~","#.....~","....~~.","..TT.~.","......."],"tray":{"B":6,"G":1,"R":3,"P":1},"given":{},"rows":[5,1,2,0,1,1,1],"cols":[1,1,2,2,1,1,3],"solution":"BB.BB.G..B......BP................R......R.....R."},{"name":"Desert Island","tip":"New plant: cactus is prickly. No plant may be in the 8 squares around it, and it can’t sit beside water.","grid":[".....","...T.","....T",".~...",".~..."],"tray":{"K":2,"R":1,"G":1},"given":{"10":"K"},"rows":[3,0,1,0,1],"cols":[2,0,2,0,1],"solution":"G.K.K.....K...........R.."},{"name":"Keep Your Distance","grid":["......",".T....","......","~.....","......","..~..T"],"tray":{"K":3,"C":3,"R":3},"given":{},"rows":[3,1,2,0,1,2],"cols":[0,3,1,4,0,1],"solution":".K.C.K...C...K.C..........R....R.R.."},{"name":"Dry Spell","grid":["..~~...","...#T..",".......","..T....","......~","..#....","......."],"tray":{"K":3,"R":3},"given":{"8":"K"},"rows":[1,1,1,1,2,1,0],"cols":[1,1,0,0,1,2,2],"solution":".....K..K.........K........RK....R.......R......."},{"name":"Spiky Neighbour","grid":[".#.....","T#.....",".~.....",".~~....",".....#.",".......","......."],"tray":{"K":2,"R":1,"G":2},"given":{"25":"K"},"rows":[3,0,0,1,2,0,0],"cols":[0,0,2,0,2,1,1],"solution":"..K.GG...................K....R...K.............."},{"name":"Hands Off","grid":["......","......",".....~","......","......","......"],"tray":{"K":4,"B":1,"C":2},"given":{"25":"B"},"rows":[2,0,1,2,1,2],"cols":[0,3,0,1,3,1],"solution":".K..K...........C..B..C..B.......K.K"},{"name":"Sharp Turn","grid":["~.....T","~......",".......",".#.....","#....~.","......#","..T...#"],"tray":{"K":2,"B":4,"C":3},"given":{"46":"K"},"rows":[1,3,3,0,0,2,1],"cols":[1,2,1,3,1,0,2],"solution":"...C....B.C..B.B.C..B..............K.K........K.."},{"name":"Prickly Pear","grid":[".......",".......",".......","......T","......~",".......","......."],"tray":{"K":2,"B":2,"C":3,"R":2},"given":{},"rows":[4,2,1,0,1,1,0],"cols":[1,0,2,0,3,1,2],"solution":"K.B.C.K..B.C......C..............R.......R......."},{"name":"Point Taken","grid":["......","#...~.","....~.","......",".~....","......"],"tray":{"K":3,"B":2,"C":3,"R":2,"G":1},"given":{"5":"K"},"rows":[3,1,1,1,2,4],"cols":[3,1,4,0,1,3],"solution":"K.B..K..B...K.......K...R....C.RG.CC"},{"name":"No Hugs","grid":[".....",".....","T~...",".....","....."],"tray":{"K":2,"B":2,"C":4,"R":2,"G":1},"given":{"23":"G"},"rows":[2,1,3,2,4],"cols":[2,2,2,3,3],"solution":"K.K......C..RBC.R.B.CC.GG"},{"name":"Stay Sharp","grid":[".......",".....T.",".......","~#.....","~...T..",".......","......."],"tray":{"K":3,"B":1,"C":4,"R":3},"given":{"6":"B"},"rows":[4,2,1,0,1,1,3],"cols":[2,3,1,2,1,1,2],"solution":".C.C.BB.C.C...R..............R.....R........K.K.K"},{"name":"Jam Jar","tip":"Jam time: berries and grapes together. Some counts are now hidden with a ?, so that row or column can hold any number of plants.","grid":["......","......","..T#..","......","......","......"],"tray":{"B":7,"G":1,"K":1},"given":{"4":"G","8":"B"},"rows":[4,1,2,3,1,0],"cols":[null,0,2,null,1,3],"solution":"K.B.GG..B...B....BB..B.B...B........"},{"name":"Preserve","grid":[".......",".......",".......",".T.....",".......","...#...","....#.."],"tray":{"B":8,"K":2},"given":{"0":"G","10":"G","11":"G"},"rows":[5,3,3,2,0,0,0],"cols":[3,2,null,2,2,1,2],"solution":"GB.BB.K.B.GG..B....BBB.K........................."},{"name":"Spread It","grid":["......","...#.#","#...#.","......","..T.T.","....#."],"tray":{"B":7,"G":2},"given":{"6":"G","7":"B"},"rows":[2,2,4,null,0,0],"cols":[null,null,2,null,1,2],"solution":"...BB.GB.....BGG.B..BB.B............"},{"name":"Sticky Fingers","grid":[".......","#......",".......",".T.....","....#..",".....T.","......."],"tray":{"B":3,"G":1,"C":3},"given":{"3":"B","12":"G","21":"K"},"rows":[3,3,3,1,0,0,0],"cols":[2,null,null,3,0,2,0],"solution":"BB.B.....CB.G...CC.G.K..........................."},{"name":"Toast Topper","grid":[".......",".....#.","......T","..T....",".......",".#....T",".....#."],"tray":{"B":6,"G":2},"given":{"1":"G","11":"G"},"rows":[3,2,3,1,null,1,null],"cols":[2,1,null,0,2,3,1],"solution":".G...BBB...G..B...GB......B..........G..........."},{"name":"Fruit Bowl","grid":["..#....",".......",".......",".......","#....#.",".......","#.T.#.."],"tray":{"B":6,"G":1,"C":2},"given":{"18":"G","20":"K"},"rows":[null,4,3,0,null,1,0],"cols":[1,1,2,2,1,0,4],"solution":"...B..GBBCB.....C.G.K.............B......B......."},{"name":"Sugar Rush","grid":[".#..#.",".....T","......","......","...#..",".....T"],"tray":{"B":8,"G":2,"C":1,"K":2},"given":{"10":"C","24":"G"},"rows":[1,2,2,3,null,4],"cols":[4,null,4,null,4,1],"solution":"..K...B...C.B...C...B.BBGGB...BBG.K."},{"name":"Secret Recipe","grid":["......T",".......",".......",".......",".......","...#...",".T.T..."],"tray":{"B":8,"G":3},"given":{"1":"K","32":"G"},"rows":[2,2,1,1,null,3,0],"cols":[1,2,2,4,null,2,1],"solution":".K.B......B.B......B....B...G.GBG...BB...G......."},{"name":"Pantry Raid","grid":["......T",".......",".......",".......",".......",".......",".....#."],"tray":{"B":4,"G":2,"C":3},"given":{"4":"G","17":"B","27":"B"},"rows":[3,null,4,2,1,0,0],"cols":[1,4,null,4,1,null,null],"solution":".B.GG...B.B...CC.B..B.C....B...G................."},{"name":"Perfect Set","grid":["...T..",".....#","......","..T...","......","....#."],"tray":{"B":8,"G":2,"C":3,"K":2},"given":{"7":"G"},"rows":[2,2,null,4,4,4],"cols":[3,null,2,null,1,2],"solution":"BB.....G.K.........B.CBBGBCC..G.BB.K"},{"name":"Signposts","tip":"New: garden signs. A sign counts the plants in the 8 squares around it. Signs are not soil, so nothing grows on them.","grid":["....~.",".4.2|1",".....#",".~~~|.","......","......"],"tray":{"R":1,"G":1,"B":2},"given":{"1":"G","3":"G"},"rows":[5,null,0,null,0,null],"cols":[null,null,null,1,null,null],"solution":"BGGG.RB............................."},{"name":"Reading the Signs","grid":["....|.1",".......","...~...",".......","..1....",".......","......."],"tray":{"P":2,"C":3,"R":1},"given":{"9":"C"},"rows":[3,1,2,1,0,null,0],"cols":[0,1,2,1,null,null,0],"solution":".PC..P...C........CC....R........................"},{"name":"Garden Gossip","grid":[".2....","#..|..",".2.~~.","...~..","......","|....."],"tray":{"P":3,"R":1,"G":2},"given":{},"rows":[1,2,null,0,1,1],"cols":[2,1,null,1,null,0],"solution":"G.......P.P.G..............R...P...."},{"name":"Neighbourhood Watch","grid":[".......","1|...T.","...2.21",".1T~...","#.~~...","....~~.","......."],"tray":{"R":3,"B":2,"K":2},"given":{},"rows":[null,null,null,1,0,null,null],"cols":[1,null,0,2,2,null,0],"solution":"..........BB..K...........K...........R.......RR."},{"name":"Counting Crops","grid":[".....#.",".#.....","...1.3~","......~",".......",".#..1~.","......."],"tray":{"C":4,"R":3},"given":{},"rows":[null,2,0,1,0,null,1],"cols":[null,null,null,null,null,null,3],"solution":"....C.C....C.C............R..............R.....R."},{"name":"Planted Clues","grid":["~~#..|","......",".~....",".4....","...21.","..1..."],"tray":{"C":3,"G":2,"B":4},"given":{"22":"K"},"rows":[null,3,1,null,2,null],"cols":[5,null,null,1,1,null],"solution":"...G..CBB...C.....C...K.B.G...B....."},{"name":"Word on the Plot","grid":[".......","....4..",".1.123.",".....|.",".......","......~","......~"],"tray":{"P":2,"R":2,"G":1,"B":4},"given":{"4":"G"},"rows":[null,null,null,2,null,1,0],"cols":[2,null,0,1,2,3,null],"solution":"B..GGB.B....B............P.P......R.....R........"},{"name":"Labels","grid":[".......",".....#.","...|.3.","...2...",".11....",".......","....|.."],"tray":{"C":3,"G":2,"B":4},"given":{"11":"C","23":"G"},"rows":[5,null,1,2,0,null,0],"cols":[1,2,3,null,2,null,null],"solution":"GBC..BB.BC.C......C....G...G....................."},{"name":"Hidden Rows","grid":[".#1..~","~....~","......","......",".T....","1....."],"tray":{"P":3,"C":2,"G":1,"B":2,"K":2},"given":{},"rows":[null,1,null,3,1,3],"cols":[1,1,null,null,2,0],"solution":"....G...B.....B...K.P.K...C....PCP.."},{"name":"Got the Message","grid":[".......","......~","|......",".1.....",".....3T","...~.1.","T......"],"tray":{"P":3,"C":3,"B":3,"K":1},"given":{"32":"B"},"rows":[null,null,4,3,1,0,0],"cols":[null,1,1,4,null,0,null],"solution":".K.P......C.....PCP.B...CB.B....B................"},{"name":"Allotment","tip":"Every plant in one garden. Take it one rule at a time.","grid":["#....T.",".......",".......",".......",".~..#..",".~.....","..|...."],"tray":{"P":1,"C":1,"G":1,"B":2,"K":1},"given":{"8":"C","11":"K","43":"R"},"rows":[3,3,1,1,0,null,null],"cols":[1,3,1,0,1,0,3],"solution":".CP...B.C..K.B......GK.....................R....."},{"name":"Companion Planting","grid":["....~#|",".......",".......","|..T..T",".~~....",".......",".2....."],"tray":{"C":4,"R":3,"G":1,"B":1,"K":1},"given":{"9":"P","18":"B","19":"P"},"rows":[null,2,3,4,null,null,1],"cols":[0,2,null,0,2,3,2],"solution":".........P...G..C.BP..RC.BC......C..RR..........K"},{"name":"Crop Rotation","grid":["T.....~",".......","...|..T","....|..","..~....","#.#....","1......"],"tray":{"P":1,"C":2,"R":3,"B":2,"K":1},"given":{"1":"P","21":"K","24":"G"},"rows":[4,1,null,4,null,null,0],"cols":[1,2,4,3,null,null,0],"solution":".PCC.R...B......B....K.RG.P....R....K............"},{"name":"Busy Bed","grid":["..~~~..|",".3.....|",".......#","......~.",".T...#..","........",".T..1...","........"],"tray":{"P":1,"C":2,"R":1,"B":2,"K":2},"given":{"5":"G","27":"P"},"rows":[2,4,2,null,null,1,0,null],"cols":[1,0,null,2,2,null,2,null],"solution":".....GB.K.P.R.B...CC.......P................K..................."},{"name":"Mixed Border","grid":["........",".4.~~.|.","......T.","........","..#...~.","........",".T..T...","........"],"tray":{"C":2,"R":1,"G":1,"B":2,"K":1},"given":{"0":"G","18":"P","35":"C"},"rows":[3,null,2,4,1,0,null,0],"cols":[1,2,null,2,1,0,1,null],"solution":"G.K.G............BP......BCC..R....C............................"},{"name":"Kitchen Garden","grid":["......|","..~....","..~#.T.",".|...1.","..T....",".......","......."],"tray":{"P":2,"C":1,"R":2,"G":3,"B":2,"K":1},"given":{"2":"C","29":"P"},"rows":[6,4,null,null,2,null,0],"cols":[null,null,2,2,3,null,1],"solution":"GPCCBG.G..RB.P.........R.....P..K................"},{"name":"Grow Bag","grid":["~.......","........",".2......",".......T","........","....T.|.","2#..T...","........"],"tray":{"C":3,"R":1,"G":3,"B":1,"K":2},"given":{"6":"P","7":"B","8":"C"},"rows":[null,4,null,0,1,2,0,0],"cols":[null,4,0,2,null,0,3,null],"solution":".R.K..PBCC....CB...K..C..........G......GG......................"},{"name":"Potting Shed","grid":[".|.#....","........","....T...","........","...~....",".T~~....","........",".T.##..."],"tray":{"P":1,"C":2,"R":2,"G":1,"B":2,"K":1},"given":{"6":"G","9":"P"},"rows":[3,3,2,null,null,0,2,0],"cols":[null,1,2,1,null,0,1,1],"solution":"..G.B.G.CP..B...C......KP.........................RR............"},{"name":"Harvest Moon","grid":["........","T.......",".......~",".......~","......T.","|.#.....",".~~1..T#",".....|.."],"tray":{"P":3,"C":4,"R":3,"G":1,"B":2},"given":{"0":"K","3":"G"},"rows":[null,3,1,1,1,1,0,3],"cols":[2,null,2,4,2,0,1,2],"solution":"K.GGB..C...PB..C...C.......C....P........R...............RR...P."},{"name":"Together","grid":[".......",".......","#......","..|....","......T",".~..#..",".....T."],"tray":{"P":3,"C":1,"R":3,"G":1,"B":4,"K":1},"given":{"3":"C"},"rows":[3,2,null,null,2,1,1],"cols":[3,3,4,2,0,0,null],"solution":"K.CC.....P...B..G...BBP.P...BR.......R.....R....."},{"name":"Green Fingers","tip":"The final worlds: big gardens, hidden counts and signs. Marking empty squares with dots helps a lot here.","grid":["........","|.......","|.......","...|.T~T","2.....~~","........","....T...","........"],"tray":{"P":1,"C":1,"R":3,"B":3,"K":1},"given":{"0":"G","5":"K","11":"C","17":"B"},"rows":[2,3,2,2,2,null,null,null],"cols":[2,2,1,null,null,2,1,null],"solution":"G....K....CC...B.B.....BPB.........K.R........RR................"},{"name":"Master Gardener","grid":["........","|.......","|.......","...|.T~T","2.....~~","........","....T...","........"],"tray":{"P":1,"C":1,"R":3,"B":3,"K":1},"given":{"0":"G","5":"K","11":"C","17":"B"},"rows":[2,3,2,2,2,null,null,null],"cols":[2,2,1,null,null,2,1,null],"solution":"G....K....CC...B.B.....BPB.........K.R........RR................"},{"name":"Show Bench","grid":["...|..#.",".......T","...T....","....2.1.","..#.....","....|...","..~|....","..~....."],"tray":{"P":2,"C":5,"R":4,"B":2,"K":2},"given":{"0":"B","2":"G","4":"B"},"rows":[null,4,3,2,null,1,1,2],"cols":[2,4,null,null,null,0,1,null],"solution":"B.G.B..KBP.PB....CC...K...CC.......C......R......R.......R.R...."},{"name":"Prize Plot","grid":["....|T..",".....~..",".....~..","...|....",".3.2...|",".#...2..",".T......","......~."],"tray":{"P":1,"C":2,"R":2,"G":1,"B":4,"K":2},"given":{"8":"P","12":"P","26":"P","56":"K"},"rows":[4,3,2,2,3,0,null,null],"cols":[null,2,1,2,null,0,2,1],"solution":"CC.B..K.P..BP....G..R...B.P.....B...K.P.................K......R"},{"name":"Blue Ribbon","grid":["......~T",".1....T.","......|.",".~~.....","..|~....","..T.....","....|...","........"],"tray":{"P":2,"C":2,"R":1,"G":1,"B":2,"K":1},"given":{"8":"K","11":"P","31":"K","55":"G"},"rows":[1,5,null,3,1,null,3,null],"cols":[4,null,null,3,null,2,null,null],"solution":".....P..K..PCC.K........B..R...KB...............G..P...G........"},{"name":"Head Gardener","grid":[".|.2....","........","..T.....","........","|..T....","......~~","......|.","....#..1"],"tray":{"C":2,"R":3,"G":1,"B":3,"K":1},"given":{"13":"P","15":"G","28":"B","30":"P"},"rows":[2,null,2,3,1,null,null,null],"cols":[null,0,null,null,null,null,4,null],"solution":"....G.B...K..PBG....BC......BCP.......R......R.........R........"},{"name":"Walled Garden","grid":["........","...2#...","T...3...","........","....|...","T.......",".......~",".#..T..~"],"tray":{"P":2,"C":1,"R":3,"G":1,"B":2,"K":2},"given":{"5":"B","7":"K","13":"B","21":"C"},"rows":[null,2,null,3,2,null,null,null],"cols":[1,null,null,1,null,null,2,4],"solution":"....GB.K..K..B.......C.BK....C.B...P.P.........R......R.......R."},{"name":"Glasshouse","grid":["T.......","........","....|...","....#...","......1.","...~~...","T......T","........"],"tray":{"P":1,"C":1,"R":3,"G":1,"B":4,"K":2},"given":{"27":"C","35":"C"},"rows":[null,5,1,2,2,null,1,null],"cols":[0,null,0,null,1,3,1,2],"solution":".....B.B.K.P.BGB...C.....K.C.......CR........R.....R............"},{"name":"Grand Design","grid":[".2.~~...","........","........","........","~...1...","~~~.....",".T..|.2.","........"],"tray":{"C":2,"R":1,"G":1,"B":4,"K":2},"given":{"6":"P","29":"G","55":"K"},"rows":[3,4,null,2,1,null,null,1],"cols":[3,null,null,2,null,4,null,3],"solution":"B....CP.B..B.C.G...B....R....G.........K...............K.....K.."},{"name":"Dig It","grid":["........","..TT..T.","........",".......~","......~~","..~...2.","....|...",".12....."],"tray":{"P":1,"C":1,"R":4,"G":1,"B":4,"K":3},"given":{"5":"C","8":"G","30":"G","35":"G"},"rows":[4,3,2,null,3,null,null,null],"cols":[5,0,null,2,null,4,null,3],"solution":"G.K..C.BG....C.BB......RB.....G...RG.R..K.........RP.K.........."}];
+const TEES = {
+ "worlds": [
+  {
+   "slug": "give-peas-a-chance-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "Give peas a chance",
+   "img": "c2f58f3695b48dd9895eda7672ffdca459f038d15e55bbde.png.webp"
+  },
+  {
+   "slug": "corn-you-dig-it",
+   "title": "Corn you dig it?",
+   "img": "2f9d526e3c22ccd8d7dbc7b5cae285f4190e48edba29854c.png.webp"
+  },
+  {
+   "slug": "rice-to-meet-you-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "Rice to meet you.",
+   "img": "5d738c4c3cb21f1640ee8ea255fb89bef34061a7272d55c7.png.webp"
+  },
+  {
+   "slug": "raisin-the-roof",
+   "title": "Raisin the roof",
+   "img": "f0c314ec1b0b155046c388814ea28d1c0d5c2e48ad41f9e5.png.webp"
+  },
+  {
+   "slug": "berry-nice-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "Berry nice!",
+   "img": "2f1ce01b267d538b1292119d93e46d4f66e7987aff689c20.png.webp"
+  },
+  {
+   "slug": "stay-sharp-like-a-cactus-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "Stay sharp, like a cactus",
+   "img": "f9d0dbb5fcbe1ee18e034e1f38d85b7d807d65e803e82fb7.png.webp"
+  },
+  {
+   "slug": "youre-my-jam-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "You're my jam",
+   "img": "9e4706abbf7e6ac39e06456546eca43320ccba49c0383dd8.png.webp"
+  },
+  {
+   "slug": "im-picking-up-what-youre-planting-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "I’m picking up what you’re planting",
+   "img": "b5058f3778669d050ed3fcbd3cda468e5612a8e9cb0b4a68.png.webp"
+  },
+  {
+   "slug": "lets-grow-together-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "Let’s grow together",
+   "img": "3aa45ee5dcc72996f4b84dbda4848ffa1187ca11e7d23aca.png.webp"
+  },
+  {
+   "slug": "lifes-a-garden-dig-it-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "Life’s a garden—dig it",
+   "img": "8796981a00ab7d997173f29abd34d76b1dab2dfefe69744e.png.webp"
+  }
+ ],
+ "others": [
+  {
+   "slug": "take-it-or-leaf-it-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "Take it or leaf it",
+   "img": "d73f54f1f854cf3094360dcc3b1a1a8a697a9617529472ef.png.webp"
+  },
+  {
+   "slug": "just-a-little-sappy-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "Just a little sappy",
+   "img": "dfb66631101af02c473191d5a23e8650e972f970ef1f405f.png.webp"
+  },
+  {
+   "slug": "sow-it-goes-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "Sow it goes",
+   "img": "c376da055c8ea6638377524e38cc0a10ea9b375370dfcba9.png.webp"
+  },
+  {
+   "slug": "were-budding-friends-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "We’re budding friends",
+   "img": "9c1f682326a427026df1c3742240b593f3a372a420a52069.png.webp"
+  },
+  {
+   "slug": "im-grapeful-for-you-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "I’m grapeful for you",
+   "img": "65112faba1d916fa51ddade1d4434c73a71168f4061ae233.png.webp"
+  },
+  {
+   "slug": "youve-got-the-thyme-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "You’ve got the thyme",
+   "img": "c457ff963a6b4f88c98e85fa0c658e88f23f50d8fca5b044.png.webp"
+  },
+  {
+   "slug": "moss-definitely-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "Moss definitely!",
+   "img": "ca52a271a567a4d7bf0c10dafc3544cd56914a89f7942f28.png.webp"
+  },
+  {
+   "slug": "i-love-you-from-my-head-tomatoes-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "I love you from my head tomatoes.",
+   "img": "232359e8c2a272bf0b9a0e257e547ff6edcc564dc0882ff3.png.webp"
+  },
+  {
+   "slug": "youre-tree-mendous-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "You're tree-mendous.",
+   "img": "990b6f5894434cbf61c8a37ec11ddf34b478d81ca95bb8c4.png.webp"
+  },
+  {
+   "slug": "dont-be-a-pest-bee-nice-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "Don’t be a pest—bee nice!",
+   "img": "20809671c20eedc8c40b7414039e18edef43559f9e8b7230.png.webp"
+  },
+  {
+   "slug": "im-feeling-vine-tastic-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "I'm feeling vine-tastic!",
+   "img": "a60b50df5f6985fc1f657ab7d3c837820f8e81e619f71285.png.webp"
+  },
+  {
+   "slug": "everythings-coming-up-roses-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "Everything's coming up roses.",
+   "img": "9d84653bfb97c976b78c35064ccb058393fde47a08d800a9.png.webp"
+  },
+  {
+   "slug": "thats-blooming-marvelous-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "That’s blooming marvelous!",
+   "img": "c0d8cd637e4c8ab8a2a2f4f8afa170e245dc325f574bd603.png.webp"
+  },
+  {
+   "slug": "youre-my-soil-mate-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "You’re my soil-mate.",
+   "img": "ac48a72f07817b9ea1d0186237df85c60918bec4c090cf71.png.webp"
+  },
+  {
+   "slug": "bee-kind-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "Bee kind.",
+   "img": "be9be0da094f4ed2b21f47ab6c01f787bc87695dae97dbac.png.webp"
+  },
+  {
+   "slug": "you-had-me-at-aloe-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "You had me at aloe",
+   "img": "7c01c3dfffd17970aa80b3cfd4107e819a441a3a66dd76d6.png.webp"
+  },
+  {
+   "slug": "youre-sow-amazing-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "You're sow amazing",
+   "img": "6fc11ea714f3cf54b4fdb1a2a4b3ad58063adc859783fbd1.png.webp"
+  },
+  {
+   "slug": "were-mint-to-be-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "We’re mint to be",
+   "img": "5d61f9ea2cd17253ebf4bbd84326b5a90b07a8e8604bc9b1.png.webp"
+  },
+  {
+   "slug": "can-you-dig-it-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "Can you dig it?",
+   "img": "645fcb0cef3755b75ad372dfc2b967e3a60ce089792b61f0.png.webp"
+  },
+  {
+   "slug": "youre-the-pick-of-the-bunch-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "You're the pick of the bunch",
+   "img": "65deed3005d4286c909dc6d69384541078002a6c42f704fe.png.webp"
+  },
+  {
+   "slug": "turnip-the-fun-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "Turnip the fun!",
+   "img": "46ab8324a3cb83f9720f514358e78d605521b4619edf7944.png.webp"
+  },
+  {
+   "slug": "im-very-frond-of-you-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "I'm very frond of you",
+   "img": "621a0ded5fd9d0709376fa3728258352a1cec2b9e3b0f8e1.png.webp"
+  },
+  {
+   "slug": "thats-mulch-better-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "That’s mulch better!",
+   "img": "c289f30fc63258adbf9973a97a2810f2d42244060d706f0d.png.webp"
+  },
+  {
+   "slug": "youre-one-in-a-melon-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "You’re one in a melon",
+   "img": "6e96dc53c5ea02883eaccf9910a820d2c3d71c830ae45e69.png.webp"
+  },
+  {
+   "slug": "stop-and-smell-the-rose-or-roses-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "Stop and smell the rosé (or roses)",
+   "img": "ad047331797147c9d6358e4b87e52994d55037fe1b25949b.png.webp"
+  },
+  {
+   "slug": "a-little-dirt-never-hurt-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "A little dirt never hurt",
+   "img": "db742b005ea1c26e6e0b6370bf5b0448042fc89c5706b574.png.webp"
+  },
+  {
+   "slug": "just-dill-with-it-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "Just dill with it",
+   "img": "75d7533866e57d8a0cf1b0811eb7395fd3ef4ad5d9b7c3f0.png.webp"
+  },
+  {
+   "slug": "youre-dandy-lion-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "You're dandy, lion!",
+   "img": "901ec8d5b999cb90669bf575424d310a7b2227cf2d6b7687.png.webp"
+  },
+  {
+   "slug": "peas-be-mine-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "Peas be mine",
+   "img": "ad6477706ce49f5d63ee698f20cb5c8ae56284216e2c38e1.png.webp"
+  },
+  {
+   "slug": "youre-simply-radishing-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "You're simply radishing",
+   "img": "f3fce4fe30a9f5335f4875b0dec5b06db970073062aa4fe3.png.webp"
+  },
+  {
+   "slug": "im-feeling-vine-today-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "I'm feeling vine today",
+   "img": "ffc985615cb52d337fdfba690a9047165da772a230844c90.png.webp"
+  },
+  {
+   "slug": "dont-kale-my-vibe-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "Don’t kale my vibe",
+   "img": "81c8bb25141ba854e8f76b1a983ee88e6ae41b23bc03d503.png.webp"
+  },
+  {
+   "slug": "we-make-a-great-pear-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "We make a great pear",
+   "img": "81dbebb3537e45dc470aeceab9e61431dbf7e8d7b6f132d3.png.webp"
+  },
+  {
+   "slug": "youre-looking-fresh-as-a-daisy-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "You're looking fresh as a daisy",
+   "img": "33af2346c4bfe29e90a1cfff0a89d1755cd6cd6844f2fce3.png.webp"
+  },
+  {
+   "slug": "i-be-leaf-in-you-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "I be-leaf in you!",
+   "img": "9d58ced0533b0830a0e7e5c9b066808480d70c521587e81e.png.webp"
+  },
+  {
+   "slug": "thistle-be-the-best-day-ever-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "Thistle be the best day ever",
+   "img": "aea98e5ec750faa7188b92ac549548043c8f2be9c059dd66.png.webp"
+  },
+  {
+   "slug": "you-grow-girl-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "You grow, girl!",
+   "img": "bfea01de26674c3bb86dba8311c39ae38a588b51099cae97.png.webp"
+  },
+  {
+   "slug": "im-so-excited-i-wet-my-plants-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "I’m so excited, I wet my plants",
+   "img": "f1aa242fff365a64a795de02274050a2378e8e12eedb2f99.png.webp"
+  },
+  {
+   "slug": "dont-stop-be-leafing-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "Don’t stop be-leafing",
+   "img": "4d1071cd929e5288e9df9ba347de38953907bbf2555d2434.png.webp"
+  },
+  {
+   "slug": "lettuce-turnip-the-beet-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "Lettuce turnip the beet!",
+   "img": "9b1ff1bdfd410f66aed8aa1b2b3df3b295444867bbc9d6cb.png.webp"
+  },
+  {
+   "slug": "youre-unbe-leaf-able-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "You’re unbe-leaf-able!",
+   "img": "4afb7baa4f72e3e48d64c4763f1057a33ca9d51829728af1.png.webp"
+  },
+  {
+   "slug": "im-rooting-for-you-funny-gardening-t-shirt-botanical-pun-tee-plant-lover-gift",
+   "title": "I'm rooting for you!",
+   "img": "13ff863e9f3797268b1a955665317083a37b58b3442229b9.png.webp"
+  }
+ ]
+};
+const OPEN_WORLDS = 10; const LEVELS_TOTAL = 100;
+const WORLD_TITLES = ["Give Peas a Chance","Corn You Dig It?","Rice to Meet You","Raisin the Roof","Berry Nice!","Stay Sharp, Like a Cactus","You're My Jam","I'm Picking Up What You're Planting","Let's Grow Together","Life's a Garden, Dig It"]
+;
+</script>
+<script>
+// Pun Patch page: rendering, input, saving, hints, seed packets.
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  const SAVE = 'pun-patch-v1';
+  let save = { stars: {}, cur: 0, boards: {}, sound: true, letters: false };
+  try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE) || '{}')); } catch (e) {}
+  const store = () => { try { localStorage.setItem(SAVE, JSON.stringify(save)); } catch (e) {} };
+  const SHOP = 'https://seagullscantfly.com/product/';
+  const IMG = 'https://images.podos.io/';
+  const utm = (c) => 'utm_source=pun-patch&utm_medium=game&utm_campaign=' + c;
+  const teeUrl = (t, c) => SHOP + t.slug + '/?colour=White&' + utm(c);
+  const teeImg = (t, w) => IMG + t.img + '?w=' + w + '&h=' + Math.round(w * 1.05) + '&v=2';
+  const COL = { P: '#5aa83c', C: '#f0bd2a', R: '#c9a85a', G: '#7b4fa0', B: '#d8343f', K: '#2f8f6b' };
+
+  // ---------- icons ----------
+  function icon(c, p, x, y, s) {
+    c.save(); c.translate(x, y); c.scale(s / 100, s / 100); c.lineJoin = 'round'; c.lineCap = 'round';
+    const circ = (cx, cy, r, f, st) => { c.beginPath(); c.arc(cx, cy, r, 0, 7); if (f) { c.fillStyle = f; c.fill(); } if (st) { c.strokeStyle = st; c.stroke(); } };
+    c.lineWidth = 5;
+    if (p === 'P') { // pea pod
+      c.beginPath(); c.moveTo(14, 62); c.quadraticCurveTo(50, 10, 88, 30); c.quadraticCurveTo(60, 80, 14, 62); c.fillStyle = '#5aa83c'; c.fill(); c.strokeStyle = '#2f6a1e'; c.stroke();
+      for (const [a, b] of [[34, 52], [52, 44], [70, 36]]) circ(a, b, 9, '#a6dc6a', '#2f6a1e');
+      c.beginPath(); c.moveTo(88, 30); c.quadraticCurveTo(94, 18, 86, 12); c.strokeStyle = '#2f6a1e'; c.stroke();
+    } else if (p === 'C') { // corn cob
+      c.beginPath(); c.ellipse(50, 46, 18, 34, 0, 0, 7); c.fillStyle = '#f0bd2a'; c.fill(); c.strokeStyle = '#9a6b00'; c.stroke();
+      c.lineWidth = 2.5; c.strokeStyle = '#b88400';
+      for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(50 + k * 7, 16); c.lineTo(50 + k * 7, 78); c.stroke(); }
+      for (let k = 0; k < 7; k++) { c.beginPath(); c.moveTo(33, 22 + k * 9); c.lineTo(67, 22 + k * 9); c.stroke(); }
+      c.lineWidth = 5; c.fillStyle = '#4f9a3a'; c.strokeStyle = '#2f6a1e';
+      c.beginPath(); c.moveTo(50, 94); c.quadraticCurveTo(18, 80, 22, 40); c.quadraticCurveTo(34, 70, 50, 78); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(50, 94); c.quadraticCurveTo(82, 80, 78, 40); c.quadraticCurveTo(66, 70, 50, 78); c.fill(); c.stroke();
+    } else if (p === 'R') { // rice stalk
+      c.strokeStyle = '#6f8a2a'; c.lineWidth = 5; c.beginPath(); c.moveTo(50, 94); c.quadraticCurveTo(48, 50, 70, 14); c.stroke();
+      c.beginPath(); c.moveTo(50, 94); c.quadraticCurveTo(30, 70, 18, 54); c.stroke();
+      for (let k = 0; k < 6; k++) { const t = k / 6; const gx = 50 + (70 - 50) * t * t + 2, gy = 80 - 62 * t; for (const sd of [-1, 1]) { c.beginPath(); c.ellipse(gx + sd * 10, gy, 5, 9, sd * 0.6, 0, 7); c.fillStyle = '#e8d38a'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#9a7b2a'; c.stroke(); } }
+    } else if (p === 'G') { // grape bunch
+      c.strokeStyle = '#2f6a1e'; c.lineWidth = 5; c.beginPath(); c.moveTo(50, 22); c.quadraticCurveTo(52, 10, 62, 6); c.stroke();
+      c.beginPath(); c.moveTo(52, 16); c.quadraticCurveTo(74, 6, 84, 20); c.quadraticCurveTo(66, 28, 52, 16); c.fillStyle = '#4f9a3a'; c.fill(); c.stroke();
+      const g = [[34, 32], [50, 30], [66, 32], [42, 46], [58, 46], [26, 46], [74, 46], [34, 60], [50, 60], [66, 60], [42, 74], [58, 74], [50, 88]];
+      for (const [a, b] of g) circ(a, b, 10, '#7b4fa0', '#3e2160');
+      for (const [a, b] of g) circ(a - 3, b - 3, 2.5, '#c8a8e8');
+    } else if (p === 'B') { // strawberry
+      c.beginPath(); c.moveTo(50, 92); c.bezierCurveTo(16, 70, 12, 30, 50, 28); c.bezierCurveTo(88, 30, 84, 70, 50, 92); c.fillStyle = '#d8343f'; c.fill(); c.strokeStyle = '#7a1018'; c.stroke();
+      c.fillStyle = '#ffe9a8'; for (const [a, b] of [[36, 44], [50, 42], [64, 44], [42, 58], [58, 58], [32, 58], [68, 58], [50, 72], [42, 80], [58, 80]]) { c.beginPath(); c.ellipse(a, b, 2.2, 3.4, 0, 0, 7); c.fill(); }
+      c.fillStyle = '#4f9a3a'; c.strokeStyle = '#2f6a1e'; c.lineWidth = 4;
+      c.beginPath(); c.moveTo(50, 30); for (let k = 0; k < 5; k++) { const a = Math.PI + k * Math.PI / 4; c.lineTo(50 + Math.cos(a) * 24, 28 + Math.sin(a) * 14 + 6); c.lineTo(50 + Math.cos(a + Math.PI / 8) * 8, 26); } c.closePath(); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(50, 22); c.lineTo(52, 8); c.stroke();
+    } else if (p === 'K') { // cactus
+      c.fillStyle = '#2f8f6b'; c.strokeStyle = '#155a40'; c.lineWidth = 5;
+      const rr = (x0, y0, w, h, r) => { c.beginPath(); c.roundRect(x0, y0, w, h, r); c.fill(); c.stroke(); };
+      rr(18, 34, 16, 30, 8); rr(66, 24, 16, 30, 8); rr(18, 54, 30, 12, 6); rr(52, 46, 30, 12, 6); rr(38, 10, 24, 82, 12);
+      c.strokeStyle = '#e9f5d8'; c.lineWidth = 2.5;
+      for (const [a, b] of [[44, 22], [56, 34], [44, 48], [56, 62], [44, 76], [24, 42], [74, 32]]) { c.beginPath(); c.moveTo(a - 3, b); c.lineTo(a + 3, b); c.moveTo(a, b - 3); c.lineTo(a, b + 3); c.stroke(); }
+    }
+    c.restore();
+  }
+  function iconCanvas(p) {
+    const k = document.createElement('canvas'); k.width = k.height = 72;
+    icon(k.getContext('2d'), p, 6, 6, 60); return k;
+  }
+
+  // ---------- state ----------
+  let li = 0, L, P, board, marks, undo, hints, cursor = 0, tool = null, won = false, cs = 60, ox = 0, oy = 0;
+  const worldOf = (i) => (i / 10) | 0;
+  const isOpen = (i) => i < LEVELS.length && worldOf(i) < OPEN_WORLDS;
+
+  function load(i) {
+    li = i; L = LEVELS[i]; P = parse(L); save.cur = i; store();
+    board = Array(P.terr.length).fill(''); marks = new Set();
+    for (const k in L.given) board[k] = L.given[k];
+    const saved = save.boards[i];
+    if (saved && !save.stars[i]) for (let k = 0; k < saved.length; k++) { if (saved[k] === '*') marks.add(k); else if (saved[k] !== '.' && P.terr[k] === '.' && !L.given[k]) board[k] = saved[k]; }
+    undo = []; hints = 0; won = false; cursor = P.soil.find((k) => !L.given[k]) || 0;
+    const kinds = PLANTS.filter((p) => totalPlants(L)[p]);
+    tool = kinds[0];
+    $('msg').classList.remove('show');
+    $('lvl').innerHTML = 'World ' + (worldOf(i) + 1) + ' · Level ' + (i % 10 + 1) + '<small></small>';
+    $('lvl').querySelector('small').textContent = L.name + ' · ' + WORLD_TITLES[worldOf(i)];
+    // rules list
+    const ul = $('rules'); ul.innerHTML = '';
+    for (const p of kinds) {
+      const li2 = document.createElement('li'); li2.appendChild(iconCanvas(p));
+      const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = PLANT_INFO[p].name; d.appendChild(b); d.appendChild(document.createTextNode(PLANT_INFO[p].rule)); li2.appendChild(d); ul.appendChild(li2);
+    }
+    if (P.terr.some((t) => t >= '0' && t <= '8')) {
+      const li2 = document.createElement('li'); const k = document.createElement('canvas'); k.width = k.height = 72; drawSign(k.getContext('2d'), 6, 6, 60, '2', false); li2.appendChild(k);
+      const d = document.createElement('div'); d.innerHTML = '<b>Garden sign</b>Shows how many plants grow in the 8 squares around it.'; li2.appendChild(d); ul.appendChild(li2);
+    }
+    if (L.rows.includes(null) || L.cols.includes(null)) {
+      const li2 = document.createElement('li'); li2.innerHTML = '<span style="font:700 22px Fredoka;text-align:center">?</span><div><b>Hidden count</b>That row or column can hold any number of plants.</div>'; ul.appendChild(li2);
+    }
+    const tb = $('tipbar'); tb.textContent = ''; tb.classList.toggle('show', !!L.tip);
+    if (L.tip) { const b = document.createElement('b'); b.textContent = 'Tip: '; tb.append(b, L.tip); }
+    layout(); renderLevels(); draw(); tray(); toast(''); explain();
+  }
+  function layout() {
+    const maxW = 760; cs = Math.floor(Math.min(110, maxW / (P.W + 1.2)));
+    ox = Math.round(cs * 1.1); oy = Math.round(cs * 1.1);
+    cv.width = ox + cs * P.W + 8; cv.height = oy + cs * P.H + 8;
+  }
+  const snapshot = () => ({ b: board.slice(), m: new Set(marks) });
+  function persist() {
+    save.boards[li] = board.map((p, k) => marks.has(k) ? '*' : (p || '.')).join(''); store();
+  }
+
+  // ---------- drawing ----------
+  function drawSign(c, x, y, s, n, bad) {
+    c.fillStyle = '#7a4a24'; c.fillRect(x + s * 0.45, y + s * 0.55, s * 0.1, s * 0.4);
+    c.fillStyle = bad ? '#ffe1d6' : '#f3dcae'; c.strokeStyle = bad ? '#d9502f' : '#7a4a24'; c.lineWidth = Math.max(2, s * 0.05);
+    c.beginPath(); c.roundRect(x + s * 0.14, y + s * 0.12, s * 0.72, s * 0.5, s * 0.08); c.fill(); c.stroke();
+    c.fillStyle = '#143951'; c.font = '700 ' + Math.round(s * 0.4) + 'px Fredoka, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(n, x + s / 2, y + s * 0.38);
+  }
+  // A sign with too few plants around it is only unfinished, not wrong, so it is not flagged until it has too many.
+  function shown() {
+    const ck = check(L, board, P);
+    for (const i of [...ck.bad]) { const t = P.terr[i]; if (t >= '0' && t <= '8') { let n = 0; for (const j of P.all8[i]) if (P.terr[j] === '.' && board[j]) n++; if (n <= +t) ck.bad.delete(i); } }
+    return ck;
+  }
+  function draw() {
+    const ck = shown();
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#fbf8ef'; ctx.fillRect(0, 0, cv.width, cv.height);
+    // counts
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const label = (n, have, bad, x, y) => {
+      const r = cs * 0.3, done = n !== null && n > 0 && have === n;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+      ctx.fillStyle = n === null || (n === 0 && have === 0) ? '#eee8d8' : done ? '#3f7d3a' : (have > n ? '#ffe1d6' : '#ffffff'); ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = have > (n ?? 99) ? '#d9502f' : '#14395155'; ctx.stroke();
+      ctx.fillStyle = done ? '#fff' : '#143951'; ctx.font = '700 ' + Math.round(cs * 0.34) + 'px Fredoka, sans-serif';
+      ctx.fillText(n === null ? '?' : String(n), x, y + 1);
+      if (done) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x + r * 0.55, y - r * 0.95); ctx.lineTo(x + r * 0.75, y - r * 0.75); ctx.lineTo(x + r * 1.1, y - r * 1.15); ctx.stroke(); }
+      if (have > (n ?? 99)) { ctx.fillStyle = '#d9502f'; ctx.font = '700 ' + Math.round(cs * 0.24) + 'px Nunito'; ctx.fillText('!', x + r * 1.05, y - r * 0.9); }
+    };
+    for (let x = 0; x < P.W; x++) label(L.cols[x], ck.colsC[x], ck.colBad[x], ox + x * cs + cs / 2, oy - cs * 0.55);
+    for (let y = 0; y < P.H; y++) label(L.rows[y], ck.rowsC[y], ck.rowBad[y], ox - cs * 0.55, oy + y * cs + cs / 2);
+    for (let i = 0; i < P.terr.length; i++) {
+      const x = ox + (i % P.W) * cs, y = oy + ((i / P.W) | 0) * cs, t = P.terr[i];
+      // base
+      if (t === '~') { ctx.fillStyle = '#5fa8d3'; ctx.fillRect(x, y, cs, cs); ctx.strokeStyle = '#d8eef9'; ctx.lineWidth = Math.max(2, cs * 0.04); for (const k of [0.35, 0.65]) { ctx.beginPath(); for (let a = 0; a <= 4; a++) { const px = x + cs * (0.15 + a * 0.175), py = y + cs * k + (a % 2 ? -cs * 0.06 : cs * 0.06); a ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke(); } }
+      else if (t === '#') { ctx.fillStyle = '#d9d4c5'; ctx.fillRect(x, y, cs, cs); ctx.fillStyle = '#9a958a'; ctx.strokeStyle = '#5f5a50'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + cs * 0.18, y + cs * 0.78); ctx.lineTo(x + cs * 0.28, y + cs * 0.4); ctx.lineTo(x + cs * 0.55, y + cs * 0.24); ctx.lineTo(x + cs * 0.8, y + cs * 0.46); ctx.lineTo(x + cs * 0.84, y + cs * 0.78); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      else {
+        ctx.fillStyle = t === '.' ? '#a06a40' : '#b9d68f'; ctx.fillRect(x, y, cs, cs);
+        if (t === '.') { ctx.fillStyle = '#8a5a35'; for (const [a, b] of [[0.2, 0.25], [0.7, 0.2], [0.45, 0.6], [0.8, 0.75], [0.15, 0.8]]) { ctx.beginPath(); ctx.arc(x + cs * a, y + cs * b, cs * 0.035, 0, 7); ctx.fill(); } }
+      }
+      if (t === 'T') { ctx.fillStyle = '#6b4423'; ctx.fillRect(x + cs * 0.44, y + cs * 0.55, cs * 0.12, cs * 0.35); ctx.beginPath(); ctx.arc(x + cs / 2, y + cs * 0.42, cs * 0.32, 0, 7); ctx.fillStyle = '#2e6b34'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#173d1c'; ctx.stroke(); ctx.fillStyle = '#4c9650'; ctx.beginPath(); ctx.arc(x + cs * 0.4, y + cs * 0.34, cs * 0.1, 0, 7); ctx.fill(); }
+      if (t === '|') { ctx.strokeStyle = '#7a5a1e'; ctx.lineWidth = cs * 0.09; ctx.beginPath(); ctx.moveTo(x + cs * 0.5, y + cs * 0.1); ctx.lineTo(x + cs * 0.5, y + cs * 0.92); ctx.stroke(); ctx.strokeStyle = '#d2b06a'; ctx.lineWidth = cs * 0.04; for (const k of [0.3, 0.55, 0.8]) { ctx.beginPath(); ctx.moveTo(x + cs * 0.44, y + cs * k); ctx.lineTo(x + cs * 0.56, y + cs * k); ctx.stroke(); } ctx.strokeStyle = '#4f9a3a'; ctx.lineWidth = cs * 0.035; ctx.beginPath(); ctx.moveTo(x + cs * 0.5, y + cs * 0.2); ctx.bezierCurveTo(x + cs * 0.75, y + cs * 0.3, x + cs * 0.25, y + cs * 0.5, x + cs * 0.5, y + cs * 0.65); ctx.stroke(); }
+      if (t >= '0' && t <= '8') drawSign(ctx, x, y, cs, t, ck.bad.has(i));
+      ctx.strokeStyle = '#00000026'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, cs - 1, cs - 1);
+      if (t === '.') {
+        const p = board[i];
+        if (L.given[i]) { ctx.fillStyle = '#ffffff2e'; ctx.fillRect(x + 3, y + 3, cs - 6, cs - 6); }
+        if (p) {
+          icon(ctx, p, x + cs * 0.1, y + cs * 0.08, cs * 0.8);
+          if (L.given[i]) { ctx.fillStyle = '#143951'; ctx.beginPath(); ctx.arc(x + cs * 0.15, y + cs * 0.15, cs * 0.08, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }
+          if (save.letters) { ctx.fillStyle = '#fff'; ctx.font = '700 ' + Math.round(cs * 0.22) + 'px Nunito'; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic'; ctx.strokeStyle = '#143951'; ctx.lineWidth = 3; ctx.strokeText(p, x + cs - 5, y + cs - 6); ctx.fillText(p, x + cs - 5, y + cs - 6); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; }
+          if (ck.bad.has(i)) {
+            ctx.setLineDash([cs * 0.12, cs * 0.08]); ctx.strokeStyle = '#d9502f'; ctx.lineWidth = Math.max(3, cs * 0.06); ctx.strokeRect(x + 4, y + 4, cs - 8, cs - 8); ctx.setLineDash([]);
+            ctx.fillStyle = '#d9502f'; ctx.beginPath(); ctx.arc(x + cs * 0.82, y + cs * 0.18, cs * 0.13, 0, 7); ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.font = '800 ' + Math.round(cs * 0.2) + 'px Nunito'; ctx.fillText('!', x + cs * 0.82, y + cs * 0.19);
+          }
+        } else if (marks.has(i)) { ctx.fillStyle = '#f3dcae'; ctx.beginPath(); ctx.arc(x + cs / 2, y + cs / 2, cs * 0.09, 0, 7); ctx.fill(); }
+      }
+      if (hintCell === i) { ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = Math.max(4, cs * 0.08); ctx.strokeRect(x + 2, y + 2, cs - 4, cs - 4); }
+    }
+    // cursor
+    if (showCursor) { const x = ox + (cursor % P.W) * cs, y = oy + ((cursor / P.W) | 0) * cs; ctx.strokeStyle = '#143951'; ctx.lineWidth = 4; ctx.setLineDash([8, 5]); ctx.strokeRect(x + 2, y + 2, cs - 4, cs - 4); ctx.setLineDash([]); }
+    return ck;
+  }
+  let hintCell = -1, showCursor = false;
+
+  function tray() {
+    const ck = check(L, board, P), el = $('tray'); el.innerHTML = '';
+    const kinds = PLANTS.filter((p) => totalPlants(L)[p]);
+    kinds.forEach((p, n) => {
+      const b = document.createElement('button'); b.appendChild(iconCanvas(p));
+      const left = ck.left[p] || 0; const s = document.createElement('b'); s.textContent = '×' + left;
+      b.appendChild(s); b.title = PLANT_INFO[p].name + ' (' + (n + 1) + ')';
+      b.setAttribute('aria-label', PLANT_INFO[p].name + ', ' + left + ' left. Key ' + (n + 1));
+      b.setAttribute('aria-pressed', tool === p);
+      if (tool === p) b.classList.add('sel'); if (left <= 0) b.classList.add('empty');
+      b.onclick = () => { tool = p; tray(); };
+      el.appendChild(b);
+    });
+    const m = document.createElement('button'); m.textContent = '• Mark empty'; m.setAttribute('aria-pressed', tool === 'mark'); if (tool === 'mark') m.classList.add('sel'); m.onclick = () => { tool = 'mark'; tray(); }; el.appendChild(m);
+    const d = document.createElement('button'); d.textContent = '⛏ Dig up'; d.setAttribute('aria-pressed', tool === 'dig'); if (tool === 'dig') d.classList.add('sel'); d.onclick = () => { tool = 'dig'; tray(); }; el.appendChild(d);
+    return ck;
+  }
+
+  // ---------- actions ----------
+  function act(i, how) {
+    if (won) return;
+    hintCell = -1;
+    const t = P.terr[i];
+    if (t !== '.') { toast(t === '~' ? 'That is water. Plants only grow in soil.' : t === '#' ? 'That is a rock. Plants only grow in soil.' : t === 'T' ? 'That is a tree. Plants only grow in soil.' : t === '|' ? 'That is a cane for peas to climb. Plants only grow in soil.' : 'That is a garden sign. Plants only grow in soil.'); return; }
+    if (L.given[i]) { toast('That one was planted for you.'); return; }
+    const before = snapshot();
+    let changed = false;
+    if (how === 'mark') {
+      if (board[i]) { board[i] = ''; marks.add(i); } else if (marks.has(i)) marks.delete(i); else marks.add(i);
+      changed = true;
+    } else if (how === 'dig') {
+      if (board[i] || marks.has(i)) { board[i] = ''; marks.delete(i); changed = true; sfx(220, 0.06); }
+    } else {
+      const p = how;
+      if (board[i] === p) { board[i] = ''; changed = true; sfx(220, 0.06); }
+      else {
+        const left = check(L, board, P).left[p] || 0;
+        if (left <= 0) { toast('No ' + PLANT_INFO[p].name.toLowerCase() + ' left in the tray. Dig one up to move it.'); return; }
+        board[i] = p; marks.delete(i); changed = true; sfx(520, 0.08);
+      }
+    }
+    if (!changed) return;
+    undo.push(before); toast('');
+    after();
+  }
+  function after() {
+    persist();
+    const ck = draw(); tray(); explain(ck);
+    if (ck.solved) win();
+  }
+  function win() {
+    won = true;
+    const stars = hints === 0 ? 3 : hints === 1 ? 2 : 1;
+    save.stars[li] = Math.max(save.stars[li] || 0, stars); delete save.boards[li]; store();
+    sfx(660, 0.1); setTimeout(() => sfx(880, 0.15), 120);
+    const w = worldOf(li);
+    const worldDone = [...Array(10)].every((_, k) => save.stars[w * 10 + k]);
+    $('msgS').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    $('msgS').setAttribute('aria-label', stars + ' of 3 stars');
+    const t = levelTee(li);
+    const fresh = worldDone && !wasDone[w];
+    $('msgT').textContent = fresh ? 'World ' + (w + 1) + ' complete!' : 'Garden grown!';
+    $('msgP').textContent = fresh ? 'You unlocked the “' + TEES.worlds[w].title + '” seed packet.' : (hints ? 'Solve it without a hint for 3 stars.' : 'Every seedling is happy.');
+    if (fresh) { wasDone[w] = true; teeCard($('msgTee'), TEES.worlds[w], 'Seed packet unlocked', 'w' + (w + 1) + '-packet'); }
+    else teeCard($('msgTee'), t, li % 10 === 9 ? 'This world’s T-shirt' : 'This level’s T-shirt', 'w' + (w + 1) + '-l' + (li % 10 + 1));
+    const nx = nextLevel();
+    $('next').textContent = nx === null ? (isOpen(li + 1) ? 'Next level' : 'More worlds coming soon') : 'Next level';
+    $('next').disabled = nx === null;
+    $('msg').classList.add('show'); $('next').focus();
+    renderLevels(); renderPackets();
+  }
+  function nextLevel() { for (let k = li + 1; k < LEVELS.length; k++) if (isOpen(k)) return k; return null; }
+  function levelTee(i) { const w = worldOf(i); if (i % 10 === 9) return TEES.worlds[w]; return TEES.others[(w * 9 + (i % 10)) % TEES.others.length]; }
+  function teeCard(el, t, kicker, camp) {
+    el.innerHTML = '';
+    const box = document.createElement('div'); box.className = 'tee';
+    const img = document.createElement('img'); img.alt = 'T-shirt: ' + t.title; img.src = teeImg(t, 240); img.loading = 'lazy';
+    img.onerror = () => { const ph = document.createElement('div'); ph.className = 'ph'; ph.textContent = t.title; img.replaceWith(ph); };
+    const d = document.createElement('div');
+    const k = document.createElement('small'); k.textContent = kicker; const q = document.createElement('q'); q.textContent = t.title.replace(/\.$/, '');
+    const a = document.createElement('a'); a.href = teeUrl(t, camp); a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'See the tee ↗';
+    d.append(k, q, a); box.append(img, d); el.appendChild(box);
+  }
+  const wasDone = [];
+  const rc = (i) => 'row ' + (((i / P.W) | 0) + 1) + ', column ' + (i % P.W + 1);
+  function reason(i) {
+    const t = P.terr[i];
+    if (t >= '0' && t <= '8') { let n = 0; for (const j of P.all8[i]) if (P.terr[j] === '.' && board[j]) n++; return 'The sign at ' + rc(i) + ' says ' + t + ' plant' + (t === '1' ? '' : 's') + ' around it, but there ' + (n === 1 ? 'is 1' : 'are ' + n) + '.'; }
+    const p = board[i], o = P.orth[i], a = P.all8[i], at = ' at ' + rc(i);
+    if (p === 'P') return a.some((j) => board[j] === 'P') ? 'Two peas are touching' + at + '. Peas need space, even corner to corner.' : 'The pea' + at + ' needs a cane or a corn right beside it (not corner to corner).';
+    if (p === 'C') return 'The corn' + at + ' needs another corn right beside it.';
+    if (p === 'R') return 'The rice' + at + ' needs water right beside it.';
+    if (p === 'G') return 'The grape' + at + ' is in the shade. No tree or corn may be around it.';
+    if (p === 'B') { const n = o.filter((j) => board[j] === 'B').length; return n ? 'The berry' + at + ' has too many berry neighbours. Berries grow in pairs.' : 'The berry' + at + ' needs one partner berry right beside it.'; }
+    if (p === 'K') return o.some((j) => P.terr[j] === '~') ? 'The cactus' + at + ' is beside water. Cacti hate water.' : 'The cactus' + at + ' is too crowded. No plant may be around it.';
+    return '';
+  }
+  function explain(ck) {
+    ck = ck || shown();
+    const el = $('why'); el.className = 'why';
+    if (won || ck.solved) { el.textContent = 'Every seedling is happy!'; el.classList.add('good'); return; }
+    if (ck.bad.size) { el.textContent = '! ' + reason([...ck.bad][0]); el.classList.add('bad'); return; }
+    const line = (k, n, have) => (k + ' ' + (n + 1)) + ' should have ' + (L[k === 'Row' ? 'rows' : 'cols'][n]) + ' plant' + (L[k === 'Row' ? 'rows' : 'cols'][n] === 1 ? '' : 's') + ' but has ' + have + '.';
+    for (let y = 0; y < P.H; y++) if (L.rows[y] !== null && ck.rowsC[y] > L.rows[y]) { el.textContent = '! ' + line('Row', y, ck.rowsC[y]); el.classList.add('bad'); return; }
+    for (let x = 0; x < P.W; x++) if (L.cols[x] !== null && ck.colsC[x] > L.cols[x]) { el.textContent = '! ' + line('Column', x, ck.colsC[x]); el.classList.add('bad'); return; }
+    const PL = { P: ['pea', 'peas'], C: ['corn', 'corn'], R: ['rice', 'rice'], G: ['grape', 'grapes'], B: ['berry', 'berries'], K: ['cactus', 'cacti'] };
+    const left = Object.keys(ck.left).filter((p) => ck.left[p] > 0).map((p) => ck.left[p] + ' ' + PL[p][ck.left[p] > 1 ? 1 : 0]);
+    if (left.length) { el.textContent = 'So far so good. Still to plant: ' + left.join(', ') + '.'; return; }
+    for (let y = 0; y < P.H; y++) if (ck.rowBad[y]) { el.textContent = '! All planted, but ' + line('Row', y, ck.rowsC[y]).toLowerCase(); el.classList.add('bad'); return; }
+    for (let x = 0; x < P.W; x++) if (ck.colBad[x]) { el.textContent = '! All planted, but ' + line('Column', x, ck.colsC[x]).toLowerCase(); el.classList.add('bad'); return; }
+    const sign = P.terr.findIndex((t, i) => t >= '0' && t <= '8' && !cellOk(P, i, (j) => P.terr[j] === '.' ? (board[j] || '') : P.terr[j]));
+    if (sign >= 0) { el.textContent = '! All planted, but ' + reason(sign).replace(/^The/, 'the'); el.classList.add('bad'); }
+  }
+  function hint() {
+    if (won) return;
+    const sol = L.solution;
+    const wrong = P.soil.find((k) => board[k] && !L.given[k] && board[k] !== sol[k]);
+    if (wrong !== undefined) { hintCell = wrong; hints++; toast('Hint: dig up this ' + PLANT_INFO[board[wrong]].name.toLowerCase() + '. It doesn’t belong there.'); draw(); return; }
+    const wrongMark = P.soil.find((k) => marks.has(k) && sol[k] !== '.');
+    const miss = wrongMark !== undefined ? wrongMark : P.soil.find((k) => !board[k] && sol[k] !== '.');
+    if (miss === undefined) return;
+    undo.push(snapshot()); marks.delete(miss); board[miss] = sol[miss]; hints++; hintCell = miss;
+    toast('Hint: a ' + PLANT_INFO[sol[miss]].name.toLowerCase() + ' grows here.'); sfx(440, 0.08);
+    after();
+  }
+  function doUndo() { if (won || !undo.length) return; const s = undo.pop(); board = s.b; marks = s.m; hintCell = -1; persist(); draw(); tray(); explain(); }
+  function restart() { if (won) { load(li); return; } undo.push(snapshot()); board = board.map((p, k) => L.given[k] || ''); marks = new Set(); hintCell = -1; persist(); draw(); tray(); explain(); }
+  let toastT = 0;
+  function toast(s) { $('toast').textContent = s; clearTimeout(toastT); if (s) toastT = setTimeout(() => { $('toast').textContent = ''; }, 4000); }
+
+  // ---------- sound ----------
+  let ac = null;
+  function sfx(f, d) {
+    if (!save.sound) return;
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.12, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + d + 0.1); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d + 0.12); } catch (e) {}
+  }
+
+  // ---------- menus ----------
+  function renderLevels() {
+    const el = $('levels'); el.innerHTML = '';
+    let total = 0; for (const k in save.stars) total += save.stars[k];
+    $('total').textContent = '★ ' + total + ' / ' + LEVELS_TOTAL * 3 + ' stars';
+    for (let w = 0; w < 10; w++) {
+      const det = document.createElement('details'); det.className = 'world'; if (w === worldOf(li)) det.open = true;
+      const sm = document.createElement('summary'); let st = 0; for (let k = 0; k < 10; k++) st += save.stars[w * 10 + k] || 0;
+      sm.textContent = (w + 1) + '. ' + WORLD_TITLES[w] + ' '; const sp = document.createElement('span'); sp.textContent = w < OPEN_WORLDS ? '★ ' + st + '/30' : 'Soon'; sm.appendChild(sp); det.appendChild(sm);
+      if (w < OPEN_WORLDS) {
+        const g = document.createElement('div'); g.className = 'grid';
+        for (let k = 0; k < 10; k++) {
+          const i = w * 10 + k; if (i >= LEVELS.length) break;
+          const b = document.createElement('button'); const s = save.stars[i] || 0;
+          b.innerHTML = (k + 1) + '<small>' + '<b>' + '★'.repeat(s) + '</b>' + '☆'.repeat(3 - s) + '</small>';
+          b.setAttribute('aria-label', 'Level ' + (k + 1) + ', ' + LEVELS[i].name + ', ' + s + ' stars');
+          if (s) b.classList.add('done'); if (i === li) b.classList.add('cur');
+          b.onclick = () => load(i); g.appendChild(b);
+        }
+        det.appendChild(g);
+      } else { const p = document.createElement('p'); p.className = 'soon'; p.textContent = 'This world is still growing. Check back soon.'; det.appendChild(p); }
+      el.appendChild(det);
+    }
+  }
+  function renderPackets() {
+    const el = $('packets'); el.innerHTML = '';
+    TEES.worlds.forEach((t, w) => {
+      const done = [...Array(10)].every((_, k) => save.stars[w * 10 + k]);
+      wasDone[w] = wasDone[w] || done;
+      const a = document.createElement(done ? 'a' : 'div'); a.className = 'packet' + (done ? ' open' : '');
+      if (done) {
+        a.href = teeUrl(t, 'w' + (w + 1) + '-album'); a.target = '_blank'; a.rel = 'noopener'; a.title = t.title + ' (opens the shop)';
+        const img = document.createElement('img'); img.alt = ''; img.src = teeImg(t, 160); img.loading = 'lazy'; img.onerror = () => img.remove(); a.appendChild(img);
+        const s = document.createElement('span'); s.className = 'lab'; s.textContent = t.title; a.appendChild(s);
+      } else { a.textContent = 'World ' + (w + 1); a.title = 'Clear world ' + (w + 1) + ' to unlock'; }
+      el.appendChild(a);
+    });
+  }
+
+  // ---------- input ----------
+  function cellAt(e) {
+    const r = cv.getBoundingClientRect(), sx = cv.width / r.width;
+    const x = Math.floor(((e.clientX - r.left) * sx - ox) / cs), y = Math.floor(((e.clientY - r.top) * sx - oy) / cs);
+    if (x < 0 || y < 0 || x >= P.W || y >= P.H) return -1; return y * P.W + x;
+  }
+  let press = null;
+  cv.addEventListener('pointerdown', (e) => {
+    const i = cellAt(e); if (i < 0) return; showCursor = false; cursor = i;
+    if (e.button === 2) { e.preventDefault(); act(i, 'mark'); return; }
+    press = { i, t: setTimeout(() => { if (press) { act(press.i, 'mark'); press.long = true; } }, 480) };
+  });
+  cv.addEventListener('pointerup', (e) => {
+    if (!press) return; clearTimeout(press.t); const p = press; press = null;
+    if (p.long) return; const i = cellAt(e); if (i !== p.i) return;
+    act(i, tool || 'dig');
+  });
+  cv.addEventListener('pointerleave', () => { if (press) { clearTimeout(press.t); press = null; } });
+  cv.addEventListener('contextmenu', (e) => e.preventDefault());
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    const k = e.key;
+    if ($('msg').classList.contains('show')) { if (k === 'Enter' || k === ' ') { if (document.activeElement !== $('next')) { e.preventDefault(); $('next').click(); } } return; }
+    const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] }[k];
+    if (mv && !(e.target.tagName === 'BUTTON' && k.length === 1)) {
+      e.preventDefault(); showCursor = true;
+      const x = Math.min(P.W - 1, Math.max(0, cursor % P.W + mv[0])), y = Math.min(P.H - 1, Math.max(0, ((cursor / P.W) | 0) + mv[1]));
+      cursor = y * P.W + x; draw(); return;
+    }
+    const kinds = PLANTS.filter((p) => totalPlants(L)[p]);
+    if (k >= '1' && k <= '9' && kinds[+k - 1]) { tool = kinds[+k - 1]; tray(); return; }
+    if ((k === ' ' || k === 'Enter') && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A' && e.target.tagName !== 'SUMMARY') { e.preventDefault(); showCursor = true; act(cursor, tool || 'dig'); return; }
+    if (k === 'm' || k === 'M' || k === '.') { showCursor = true; act(cursor, 'mark'); return; }
+    if (k === 'Backspace' || k === 'Delete' || k === 'e') { e.preventDefault(); showCursor = true; act(cursor, 'dig'); return; }
+    if (k === 'z' || k === 'Z' || k === 'u') { doUndo(); return; }
+    if (k === 'x' || k === 'X') { restart(); return; }
+    if (k === 'h' || k === 'H') { hint(); return; }
+  });
+  $('bZ').onclick = doUndo; $('bX').onclick = restart; $('bH').onclick = hint;
+  $('next').onclick = () => { const n = nextLevel(); if (n !== null) load(n); };
+  $('snd').onclick = () => { save.sound = !save.sound; store(); $('snd').textContent = 'Sound: ' + (save.sound ? 'on' : 'off'); };
+  $('lab').onclick = () => { save.letters = !save.letters; store(); $('lab').textContent = 'Letters: ' + (save.letters ? 'on' : 'off'); draw(); };
+  $('snd').textContent = 'Sound: ' + (save.sound ? 'on' : 'off'); $('lab').textContent = 'Letters: ' + (save.letters ? 'on' : 'off');
+  window.punPatch = { load, act: (i, p) => act(i, p), state: () => ({ li, board: board.slice(), won, solved: check(L, board, P).solved }), level: () => L };
+  renderPackets();
+  load(isOpen(save.cur) ? save.cur : 0);
+  if (document.fonts) document.fonts.ready.then(() => draw());
+})();
+</script>
+</body></html>
