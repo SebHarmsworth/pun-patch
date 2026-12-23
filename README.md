@@ -44,6 +44,8 @@ You have a tray of seedlings and a little garden. The numbers round the edge say
 
 ## Controls
 
+Plays on a computer, tablet or phone, upright or sideways.
+
 | Do this | Mouse or touch | Keyboard |
 |---|---|---|
 | Pick a seedling | Tap it in the tray | 1 to 6 |
